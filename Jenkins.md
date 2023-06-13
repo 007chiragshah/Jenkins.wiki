@@ -94,3 +94,20 @@ Resolution:
    2. docker-compose up -d
 
 ***
+## Local DNS for jenkins
+- Now we will change the ip to dns locally.
+- open the hosts file from path '/etc/'
+
+![jenkins4](https://github.com/007chiragshah/Jenkins/assets/131476637/563dbcda-3b22-497f-92e4-d136c087e010)
+
+- make the below entry as shown in the above image:
+   10.1.255.128 jenkins.local
+- now open the URL with name 'jenkins.local:8080'
+
+***
+## How to work with Jenkins and Docker
+- docker-compose stop jenkins
+- docker-compose start jenkins
+- docker-compose restart jenkins
+- docker-compose down
+- docker-compose up -d
