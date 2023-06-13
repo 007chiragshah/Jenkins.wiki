@@ -48,5 +48,49 @@
 ## Docker container for Jenkins
 - Before creating the container check if the user who is not root can write into the directory /home/jenkins_data/jenkins_home
 - once it done, run the command: 'docker-compose up -d'
-- this command will create the container
+- this command will the jenkins.
+- Now check that jenkis container is in start state by command: 'docker ps'
 
+![jenkins1](https://github.com/007chiragshah/Jenkins/assets/131476637/b90a92c1-383d-42ee-bb7e-0b5fc4744f5e)
+
+- Now in linux run the the command; 'ifconfig ' and copy the IP from vxlan.calico: as shown in above image
+- Now use this IP in browser with port 8080 as '10.1.255.128:8080'
+- Now it will ask for the password.
+
+![jenkins2](https://github.com/007chiragshah/Jenkins/assets/131476637/4bcf6195-8a7e-4ba7-9323-9a4862b644f0)
+
+- run the command in linux terminal as 'docker logs f jenkins_container_id'
+- Copy the id which is given below Please use the following password to proceed to installation. 
+- 'ba1a9b5222154fd585b3ca514a8f9137' is in our case as you can see in the image.
+- Click on the continue.
+
+![jenkins3](https://github.com/007chiragshah/Jenkins/assets/131476637/8a65d307-245a-4d44-b5d7-8fefbc76e70c)
+
+- When you click on the continue you will get the another window 'Customize Jenkins'.
+- Select the option 'Install Suggested Plugins' and it will installed all the plugins.
+- Once Plugins are installed it will ask to select the username, password, username and email and click on the continue.
+- Once it done we have jenkins installed now we can play with jenkins.
+
+### Troubleshooting Jenkins 
+- Hey, there!
+- There's a chance that your jenkins container won't come up. If you can't see your container by using docker ps, this will help! Otherwise,  
+  you can just ignore it :D
+
+- Issue:
+  - docker ps doesn't show the running container.
+
+- Debug:
+  - docker ps -a shows the container with exit status.
+  - docker logs jenkins shows a volume permission error.
+
+Reason:
+- Inside of the Jenkins container, there's a user named "jenkins" which has a Linux uid of 1000.
+- You are mounting a docker volume to /var/jenkins_home which is the home directory of that user. If the directory doesn't have 1000   
+  permissions, then the user won't be able to write/delete files, which causes the container to exit.
+
+Resolution:
+- Apply 1000 permissions to your jenkins-data folder, and then restart the container with below commands
+   1. sudo chown 1000:1000 -R ~/jenkins-data 
+   2. docker-compose up -d
+
+***
