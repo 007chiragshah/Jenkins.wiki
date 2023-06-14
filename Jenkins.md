@@ -291,3 +291,17 @@ Resolution:
 ***
 # Jenkins with AWS
 ## Create MySQL server on Docker
+- To do this update the docker compose file and add the mysql service as below
+  
+![mysql](https://github.com/007chiragshah/Jenkins/assets/131476637/edf6f03a-11dc-4390-9811-171e0dd7ed49)
+
+- Once it done save the file and run the command: docker-compose up -d
+- Once container created login into the container and run the command 'mysql -u root -p'
+- It will ask for the password so enter "1234" and you will be login to mysql
+
+***
+## Install Mysql client and AWS client
+- So we have already created the remote host.
+- login into the remote host and try to access aws and mysql by running command: mysql and aws for respective tools.
+- It will give you an error as we have not installed the AWS and mysql on the remote host.
+- So to do this we need to update the Docker file of remote-host.
