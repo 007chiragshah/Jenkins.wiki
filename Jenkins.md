@@ -160,4 +160,54 @@ Resolution:
 ***
 ## Add Parameter to Job
 - Now till now we are using variables in build step where we are passing the shell commands.
-- Now what if you want  
+- Now what if you want to use the set parameter from jenkins so we can use that parameters as variables while passing the shell commands.
+- For that follow the below steps:
+   - Go to the My-first-Job > Configure > General > Tik mark the 'This Project is parameterized?'
+   - Select the dropdown of Add Paramter
+   - Here you will find the multiple parameters to be used so for our case we will select the string parameter
+   - Then you will need to give the name of the parameter then Default value of the parameter
+   - If you want to add another parameter click on add parameter again or else you can click on the save.
+- Now go to the My-first-Job > Configure > Build Environment and write the commands in build steps with the parameter names we have created.
+- Now when you going to build that you will see an option as build with parameter instead of only build.
+- Click on that and it will show you the parameter along with its value which you have created.
+- You can change value  before click on the build or directly you can click on build if values are proper
+- Then check the console output and we will see the values are in the output which we have defined in the jenkins parameter.
+
+***
+## jenkins List Parameter with Script
+![choic](https://github.com/007chiragshah/Jenkins/assets/131476637/cc7cfcb4-5947-49cd-9f6b-5cd9acd8da9f)
+
+- It is the same procedure as mentioned above with only difference from selecting the parameter.
+- Here now we will select the choice parameter.
+- Then give the name of parameter name and in value enter the multiple values according to requirements, for example i have given the name of   
+  parameter as Subject and in values i have added the maths,english,ss etc as shown in the image.
+- Then click on the save.
+- Kindly note that we can use the multiple parameters at a time, so here we are also using string parameter with choice.
+- Now in build step  mention this parameter name as a variable while passing the shell command and then click on build with parameter.
+- Here we can see there is a dropdown coming for the choice parameter so we can select the value accordingly before clicking on the build.
+- click on the build and check the output.
+
+***
+## Basic logic with boolean parameter
+![boolean](https://github.com/007chiragshah/Jenkins/assets/131476637/e4581cc1-cb18-4ac2-98af-3d047005e3bd)
+
+- So now we will use the boolean parameter.
+- In boolean parameter as you can see we are getting the option for name and then instead of value we are getting one check box.
+- So when we mark that checkbox it will considered as true or else false.
+- It means if we mark default then we can use this variable in script as if it is true then print the result else give an error and same you   
+  can do vice versa.
+- So we will keep it as default true.
+
+![script](https://github.com/007chiragshah/Jenkins/assets/131476637/35395e79-cbb8-42f6-9bdd-408706abecb2)
+
+- Now on docker host make the changes in script as shown in the image.
+- So as you can see in the image when show is passed as true it is giving output and when it is false it is giving error message.
+- Here we have manually passed true and false as we are checking on linux instance but in jenkins we will pass the show variable
+- Now go into the build steps and write the command: /tmp/script.sh $First_Name $Last_Name $SHOW
+- Keep note that all 3 positional parameters are jenkins paramete 1st is string, 2nd is choice, and 3rd is boolean
+- Now click on build with parameter and here you can make the change in value and for boolean we can mark and unmark the checkbox if we want.
+- So for checkbox we can try first with check and 2nd time with uncheck then check the output.
+
+***
+# Jenkins & Docker
+## Docker + Jenkins + SSH - 1
