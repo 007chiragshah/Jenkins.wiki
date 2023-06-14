@@ -304,4 +304,10 @@ Resolution:
 - So we have already created the remote host.
 - login into the remote host and try to access aws and mysql by running command: mysql and aws for respective tools.
 - It will give you an error as we have not installed the AWS and mysql on the remote host.
-- So to do this we need to update the Docker file of remote-host.
+- So to do this we need to update the Docker file that we have created for the image creatin of the remote host.
+- So add the below content in that file that will help to install the mysql cli and AWS cli.
+
+![sql_aws_cli](https://github.com/007chiragshah/Jenkins/assets/131476637/1c7b2303-1430-4582-b419-94b2d173b4db)
+
+- Once file updated then again run the 'docker-compose build' command to rebuild the image and then run the 'docker compose up -d' command to regenerate 
+  the container to affect the changes that we have made in the image.
