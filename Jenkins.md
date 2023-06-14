@@ -106,8 +106,58 @@ Resolution:
 
 ***
 ## How to work with Jenkins and Docker
-- docker-compose stop jenkins
-- docker-compose start jenkins
-- docker-compose restart jenkins
-- docker-compose down
-- docker-compose up -d
+- docker-compose stop jenkins         -- To stop the jenkins service
+- docker-compose start jenkins        -- To Start the jenkins service
+- docker-compose restart jenkins      -- To Restart the jenkins service
+- docker-compose down                 -- To remove the service but keep in mind that the data we have copied in host will remain the same
+- docker-compose up -d                -- To up and install containers and if we making up 2nd time and if volume is there then our container will remain 
+                                         the same
+
+***
+# Getting Started with Jenkins
+## Creating the first Job
+- OK, in this video, we're going to create our first yapp, it's not going to be a huge yupp. 
+- Is it going to be pretty simple because it's our first job in the future.
+- We're going to do more interesting things.
+- So to create a job, we can click here or create a new item.
+- So let's click on the create new item and now we need to give it a name.
+- So let's say that we want this job to be called my first job. So my first job.
+- We're going to click on the freestyle project, which is a simple project, and we click, OK.
+- After this, you are going to see this screen with all of these configuration. Don't worry.
+- I know it could be like overwhelming or something, but it's pretty simple.
+- So the first thing that we're going to do or a difference in that I want you to keep in mind is that a task is in Jenkins called a job.
+- So you're probably going to see everywhere people using the concept of job in a job is nothing but a task, something that is going to be done.
+- That's a job. So we're confident in here, a job or a task.
+- But the concept in Jenkins is a job.
+- Now follow the below steps to create a job.
+  - Click on the create job or + New Item
+  - Give the name of the job
+  - Then go into the build environment and in build step select the execute shell
+  - write the simple command 'echo "Hello World.." and click on the save.
+  - Once it done click on the build now and our job will done
+  - you can check in the build history > console output
+- Keep note that this build will be run inside the container not on the host.
+
+***
+## Redirect your First Job's output
+- To redirect the output in the file we need to write shell command as below:
+   - echo "Current date and time is $(date)" > /tmp/info
+- Here it will not print the output but it will create the file named info under /tmp folder under the container.
+
+***
+## Run the shell script from the jenkins
+- As in the container we cannot able to use the vi because jenkins container has downloaded the software which it is going to use so there is not software installed like vi, nettools etc.
+- So what we do it we will prepare one shell script on the docker host and then we will copy that script to container.
+- So prepare one shell script which print the "Hello, Chirag Shah"
+- In this we are going to use the positional arguments means the name we will give while running the script.
+- So once script is ready copy it to the container with command: 'docker copy script.sh jenkins:/tmp/script.sh
+- once it done login into the container and check that file is placed or not.
+- Now in jenkins again go into the my-first-job > Configure > build environment
+- Now in build steps write the command: /tmp/script.sh "chirag shah"
+- Click on save and then click on build now 
+- You can out script executed successfully it means it is taking the positional arguments which we are passing while running the script.
+
+***
+## Add Parameter to Job
+- Now till now we are using variables in build step where we are passing the shell commands.
+- Now what if you want  
