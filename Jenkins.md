@@ -211,3 +211,83 @@ Resolution:
 ***
 # Jenkins & Docker
 ## Docker + Jenkins + SSH - 1
+- Now what if you want to execute the jobs in remote machine So far we've been executing the scripts locally, which means that everything is 
+  being executed on our jenkins' container but what happens if we have a remote machine and we want to execute these jobs that we have  
+  created?
+- For example, you have a server 1 and a server 2 and a server 2 is a remote machine.
+- The only way that you have to connect to that server is by using is a ssh and you want to run some Jobs. How do you do this?
+- So to do this, you have two options.
+  1. Create another virtual machine as your remote host and then you can simply connect Jenkins to your virtual machine, a different one.
+  2. Create another container with ssh
+- So, for example, in this case, we have one container, which is the jenkins' container. 
+- You could assume this as a pretty small virtual machine and now what we're going to do is to create another container, which is going to be 
+  create another small or tiny virtual machine. This is not a virtual machine in that container, but we're going to create another container, 
+  which is going to have and it's a SSH Service so we can connect from the jenkins' container to the new container that we're going to create.
+- The main part of it is that you can create this in the same rippling machine without the need of creating a new virtual machine.
+- So, OK, the first thing that we need to do is to create a folder to save the fact that we're going to create for this little project.
+- So let's say that I'm going to create a small container using CentOS seven.
+- So we will create the directory as centOS and then will move to that directory.
+- And to create a service or a container, you need an image as we have downloaded the jenkins image for jenkins container.
+- OK, now we're going to create our own image using a docker file.
+- So in this way, we can easily create images and then create a container from that image.
+- But before creating the file we need to create one key for ssh that we will use in docker file to create the ssh container.
+- Create key with command: 'ssh-keygen -f Key_name' and then press enter and as now do not give the password
+- Now we will create the file as shown in below docker file to build an  image
+
+![centos](https://github.com/007chiragshah/Jenkins/assets/131476637/980fd956-2253-4ebc-acb7-b66f6b81589d)
+
+- so as you can see we have prepared one docker file to build an image.
+- Now open the docker-compose.yaml file which we have used to create the jenkins container.
+- now here we need to add the second service as shown in the below image we have added the remote-host.
+
+![jenkins6](https://github.com/007chiragshah/Jenkins/assets/131476637/12072e8e-fe46-47af-9d5c-6445236cbf51)
+
+- Now run the 'docker-compose up -d' command to create the container from remote-host image.
+- Now you can see our container is created .
+- Now login to jenkins container and do the ssh to the remote host container with command: 'ssh remote_user@remote-host'
+- It will ask for the password, provide the password "1234" which we have set in the image file.
+- Now you are on the remote-host server.
+- Exit from that and now copy the key file from docker host to jenkins container.
+- Now run the command from jenkins container as: 'ssh -i key_name remote_user@remote-host'
+- This time it will not ask for the password as we are using the ssh key file.
+
+***
+## How to Install jenkins plugin ?
+- To install the plugin go into dashboard > Manage Jenkins > Plugins.
+- Here you have list of Installed Plugins, Available Plugins, and updates for installed plugins
+- go into the available plugin and search for the ssh plugin which is not installed, you can same verify by searching in the installed plugins
+- Now select that plugin and you will option 'install without restart and download and install after restart.
+- So chose the option and once it installed same verify in installed plugins.
+
+***
+## Integrate Docker SSH with Jenkins
+- first need to add the credentials for ssh
+- Go into  dashboard > Manage Jenkins > credentials > system > global credentials > Add credntials
+- In kind we can see many options but we will select 'ssh username with private key' option as we are adding ssh connection for ssh host.
+- Then provide the Id, username and in private key select the option enter directly > in key click on Add
+- It will give you the another screen so enter the key value which we have create at the time of remote host container creation.
+- enter the whole key and then in prephase enter the password which you have create while creating the key and if you haven't created any 
+  password then keep it blank and click on the save.
+- Now go to Dashboard > Manage Jenkins > system > SSH remote hosts
+- Here enter the host name same as we have give the container name which is 'remote-host' in our case.
+- Enter the port 22 which is default port used by the ssh.
+
+![ssh](https://github.com/007chiragshah/Jenkins/assets/131476637/562e84f2-525f-4e61-973d-ba59883683ad)
+
+- in credential select the credentials which we have created  and then check the connection.
+- Here as you see we are getting successful connection then click on save.
+
+***
+## Jenkins job on remote host
+- now create new item say 'remote-host'.
+- Now go into Dashboard > remote-host > configuration > build environment > build steps
+- Now here select the option as Execute shell script on remote host using ssh.
+- You can see ssh site coming automatically from the ssh which we have set in previous task.
+- Now add the command and redirect the output into the file
+- Once it done click on the build now and once build run check the output.
+- We can see it ran successfully and you can same verify by going into the remote container to path /tmp, you can see the file named 'info' is 
+  created.
+
+***
+# Jenkins with AWS
+## Create MySQL server on Docker
