@@ -436,6 +436,24 @@ Resolution:
 
 - Then run the 'docker-compose build' command and then 'docker-compose up -d' command
 - Then check the status of the container
+- now login into the that container and run the 'ansible' command.
+
+***
+## Make SSH key permanent for jenkins
+- As you know already we have map the container directory with the host directory.
+- The jenkins container directory is /var/jenkins_home/ and the host directory is /home/jenkins/jenkins_data/jenkins_home
+- so this means if we create any files in container directory it will automatically get create in host directory and vice versa.
+- So we will create one directory named ansible inside the jenkins_home on docker host and then copy the remote-key of remote host to this 
+  path so it will be automatically saved in container.
+
+***
+## First Ansible Inventory
 
 
-
+[all:vars] -- This means it all variables
+ansible_connection = ssh  --This means we will do the connection via ssh
+[test]  --This will create one group say if we want to do connection for production will give the name as production, same for development
+          here we have give the test name
+- Now the last line means for the test environment ansible_host, ansible_user,ansible_private_key all same as remote host.
+- so ansible is able to ping the remote host after this configuration.
+- Then save the file and now we will test the ansible connection with below command.
