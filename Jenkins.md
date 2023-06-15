@@ -309,5 +309,133 @@ Resolution:
 
 ![sql_aws_cli](https://github.com/007chiragshah/Jenkins/assets/131476637/1c7b2303-1430-4582-b419-94b2d173b4db)
 
-- Once file updated then again run the 'docker-compose build' command to rebuild the image and then run the 'docker compose up -d' command to regenerate 
-  the container to affect the changes that we have made in the image.
+- Once file updated then again run the 'docker-compose build' command to rebuild the image and then run the 'docker compose up -d' command to   
+  regenerate the container to affect the changes that we have made in the image.
+
+***
+## Create MySQL DB
+- Login to mysql container and create the simple database with following queries.
+  1. create database testdb;
+  2. create table info (first_name varchar(20), last_name varchar(20), age varchar(2));
+  3. insert into info values ('chirag', 'shah', 27);
+  4. select * from info;
+
+***
+## Create AWS S3 bucket
+- Login to AWS amazone console
+- Go to the service s3 and create one bucket.
+
+***
+## Create IAM role
+- Login to AWS amazone console
+- Go to the service IAM and create one AWS cli user with s3 full access
+- Download the access_key_id and access_key
+
+***
+## Take manually backup to s3 bucket
+![backup](https://github.com/007chiragshah/Jenkins/assets/131476637/c16f15d2-6ebf-435e-bb55-0bdb4292c410)
+
+- login into the remote host.
+- take the backup of mysql db that we just created in above section with below command:
+  - mysqldump -u root -h db_host -p testdb > /tmp/db.sql
+- Once backup is done then we need to export the environment variables for s3 aws cli user as below with out downloaded access key ID and 
+  access key (also you can refer the doc of AWS - https://docs.aws.amazon.com/cli/latest/userguide/cli-configure-envvars.html )
+  - export AWS_ACCESS_KEY_ID=AKIAIOSFODNN7EXAMPLE
+  - export AWS_SECRET_ACCESS_KEY=wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY
+- We are running above commands so now whenever we need to run the command with this CLI user we no need to mention the keys again.
+- Now run the below command to copy the db backup from remote_host to s3 bucket
+  - aws s3 cp db.sql s3://my-first-jenkins-sql/db.sql
+- Once it done same varify on the s# bucket.
+
+***
+## Make DB backup automate with shell script
+- Create one shell script to take db back and update it to s3 bucket.
+- You can create the shell script as shown in below image:
+
+![shell](https://github.com/007chiragshah/Jenkins/assets/131476637/12728df3-9f01-4b5f-98db-67eba7dec98e)
+
+- As you see in the script for sensitive data we have used the positional arguments so we need to provide it while running the script.
+
+![shell_aws](https://github.com/007chiragshah/Jenkins/assets/131476637/44b25a54-9c4f-4d86-bde6-bbcf01d84df6)
+
+- So once script is ready run the script with all the arguments and if script is run successfully you will have the success output.
+- You can same verify bu running the 'ls' command in /tmp folder and also check in s3 bucket that db backup is available or not.
+
+***
+## Manage Sensitive information in jenkins (keys, password)
+- We can use the jenkins different paramters to manage the sensitive data 
+- to save the password with secret go to the path Dashboard > Manage jenkins > credentials > System > global 
+- Here choose the option from dropdown for "Secret text"
+- In secret mention the password say i want to store mysql password which is 1234 so i will enter 1234.
+- In Id you can enter the name say "MYSQL_PASSWORD".
+- same we will create for AWS secret key.
+- Now out password and key is safe you can verify the same by selecting the password or key which we have created and then click on the update
+- You can see that there is a long ********** is showing means our key or password is safe now.
+
+***
+## Create jenkins job to upoad DB to AWS
+- Now create the new project to update the DB to the AWS.
+- now go into the that job and first we will create all the jenkins parameter which we are going to use while creating the job.
+- First we create the string parameter as we have created earlier for bucker name, db user, db host and db name.
+- So it will be same as we have learned earlier.
+- Now need to create variable for MySQL password and AWS secret key.
+- So for that from dropdown select the "credential Paramter"
+- Then give the name as AWS_KEY, then in credential type select the "secret text" which we have already created in credentials.
+- So in default value you will get the drop dwon for AWS_SECRET_KEY and MYSQL_PASSWORD so select the AWS file as we are doing for it.
+- Same way create the parameter for MySQL Password.
+- So once all the paramter are created now go to the build steps path and select the option from drop down "Execute shell script on remote  
+  host using ssh"
+- Then we will get the ssh site automatically as we have already created ssh service under system configuration.
+
+![build](https://github.com/007chiragshah/Jenkins/assets/131476637/ff2ed7f9-5a6f-4ff0-af0f-3e4652584123)
+
+- Then enter the below command in command field.
+  - /tmp/script.sh $MYSQL_HOST $MYSQL_PASSWORD #DAABASE_NAME $AWS_KEY $AWS_BUCKET_NAME
+- Then click  on the save and then click on build with parameter
+- HEre you can change the paramter but as of now we have set the default value correctly so click on the build.
+- Now check the console output and see our backup is done
+
+![consol_op](https://github.com/007chiragshah/Jenkins/assets/131476637/c12a64c9-b99e-4166-8f4e-49a458c65f9e)
+
+***
+## Persist the script on the remote host
+- As we already know that once the container got deleted the data inside the container will also get deleted.
+- So for example if the container inside which we have created the script got deleted the script will also get deleted.
+- So to persist the script we will use the volumes same we have used in jenkins and SQL container.
+- So update the docker-compose file for remote_host service and add the volume section as shown in the below image 
+
+![volume](https://github.com/007chiragshah/Jenkins/assets/131476637/49c9564c-8495-463a-aa83-18626fcb3f9f)
+
+- Here we have mount vice-versa means from docker host to container so whenever this container created this script will be always there.
+- Once it done run the command 'docker compose up -d' command for recreating the container.
+
+***
+## Reuse job to upload diffent DB's to different bucket
+![anotherdbback](https://github.com/007chiragshah/Jenkins/assets/131476637/470ffcd3-aa1e-4057-8613-ffcd84cac78f)
+
+- As you know that we can able to change the values of the jenkins parameter before the build.
+- So if we have another dabatase say name test2 and want to take backup of this db with the same job.
+- So to do this click on the build with paramater inside the job for backup which we created and then change the db name from testdb to test2  
+  and then click on the build so it will take the backup of test2.
+
+
+***
+# Jenkins with Ansible
+## Install Ansible
+- for this we need to create the docker file to build the ansible image.
+- Then we need to update the docker-compose file to replace the jenkins image with jenkins-ansible image and need to recreate the jenkins 
+  container to use the jenkins-ansible image instead of jenkins/jenkins image.
+- So first create one directory named jenkins-ansible under /home/jenkins/jenkins_data/
+- Go into the directory jenkins-ansible and at that place create the Dockerfile as showing in the below image
+
+![ansible_image](https://github.com/007chiragshah/Jenkins/assets/131476637/4f3cb968-95ec-49b3-bc1d-0d46a3825cd3)
+
+- Also then update the docker-compose.yaml file to recreate the jenkins container as below
+
+![jenkins_docker](https://github.com/007chiragshah/Jenkins/assets/131476637/0365d682-3b8d-4c55-b790-b5d9218d0c64)
+
+- Then run the 'docker-compose build' command and then 'docker-compose up -d' command
+- Then check the status of the container
+
+
+
