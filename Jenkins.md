@@ -428,7 +428,7 @@ Resolution:
 - So first create one directory named jenkins-ansible under /home/jenkins/jenkins_data/
 - Go into the directory jenkins-ansible and at that place create the Dockerfile as showing in the below image
 
-![ansible_image](https://github.com/007chiragshah/Jenkins/assets/131476637/4f3cb968-95ec-49b3-bc1d-0d46a3825cd3)
+![ansible_image](https://github.com/007chiragshah/Jenkins/assets/131476637/f49cd877-478f-40f8-8806-5f4e6b264b28)
 
 - Also then update the docker-compose.yaml file to recreate the jenkins container as below
 
@@ -448,7 +448,7 @@ Resolution:
 
 ***
 ## First Ansible Inventory
-
+![ansible_host](https://github.com/007chiragshah/Jenkins/assets/131476637/44ecae99-5d4b-43dd-b0ef-ebdf2b2345ef)
 
 [all:vars] -- This means it all variables
 ansible_connection = ssh  --This means we will do the connection via ssh
@@ -457,3 +457,73 @@ ansible_connection = ssh  --This means we will do the connection via ssh
 - Now the last line means for the test environment ansible_host, ansible_user,ansible_private_key all same as remote host.
 - so ansible is able to ping the remote host after this configuration.
 - Then save the file and now we will test the ansible connection with below command.
+   - ansible -i hosts -m ping test1   
+- Here -m is stands for model and once you run the above command you will get the output as shown in the below image
+
+![ansible_ping](https://github.com/007chiragshah/Jenkins/assets/131476637/ec88e638-d878-4268-8a5f-add6519b7cea)
+
+***
+## Create first ansible Playbook
+- To create file we need to go to docker host as vi will not be supported for container
+
+![ansible_playbook](https://github.com/007chiragshah/Jenkins/assets/131476637/2d08546d-502e-4772-85ea-f004758eb4ba)
+
+- create the yaml file for playbook as shown in image.
+- Here in hosts we need to select test1, which is ansible host who is using remote host in backend.
+- in  tasks we need to define task we need to perform, here we will create the task which will run hello workd command and output will be stored in the 
+  /tmp/ansible_file. Keep not that shell is used to run the linux command, it is quite similar to bash.
+- Save the file and now login to the jenkins container.
+
+![ansible_playbook_run](https://github.com/007chiragshah/Jenkins/assets/131476637/3649c7f1-f879-48bc-90bf-1ae49aceb648)
+
+- Run the command: 'ansible-playbook -i hosts play,yaml'
+- And you will get the output as shown in the figure.
+
+***
+## Integrate ansible and jenkins (ansible plugin)
+- Go into the dashboard > Manage jenkins > plugins
+- Install the ansible Plugin
+
+***
+## execute ansible Playbook from Jenkins job
+- Create the new job, lets say ansible
+- now goto the configure > build steps > select the option 'Invoke ansible Playbook'
+- Here in file playbook path provide the path of playboook where we have create the playbook which is '/var/jenkins_home/ansible/play.yaml' in this case.
+- And in invetory select the file or host path
+- HEre mention the path where host file is located which is '/var/jenkins_home/ansible/hosts' in this case.
+- once it done click on the save.
+- Click on the build function and check the console output.
+- you will see the exact output as we have seen on the jenkins container.
+
+***
+## Power up add parameter to jenkins and ansible
+- For this first we modify the playbook and add the ansible variable as shown in the image
+- In ansible we are defining the variable as {{ MSG }} syntax.
+- Now To add the paramter we will follow the same process in ansible job.
+- go into the configure > general and create one string parameter with name ansible msg and keep default value as "Hello World"
+- Now in build steps click on the advance > extra variables
+- Here we will keep the same name as we have keep in playbook which is MSG
+- and in its value we will use the name of string parameter which is ANSIBLE_MSG, which is similar we are using earlier in shell commands.
+- now click on the save and click on build and check the console output.
+- Keep note that you can change the value before click on the build.
+
+***
+## Colorized playbook output
+- Install the ansicolor pluging
+- Once its installed go into the ansible > configuration > build environment > Choose option color ansi playbook output
+- Then go into the build steps > advance > select colorized stdout
+- Now click on the save and build again and check the output
+- We will get the colorful output
+
+***
+## Jenkins + Ansible + PHP + HTML CSS + MySQL + Shell script
+- create one database in database container and table.
+
+![db](https://github.com/007chiragshah/Jenkins/assets/131476637/6d6bd93a-12c2-4984-8105-85623a68f264)
+
+- Then create one shell script as shown in the image for inserting the records into database.
+- Also get one people.txt files with 50 names with age and then move both txt file and script to the db container
+- Then run the script and then check into the database that records are inserted correctly.
+
+
+***
