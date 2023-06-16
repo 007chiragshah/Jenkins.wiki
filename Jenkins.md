@@ -524,6 +524,155 @@ ansible_connection = ssh  --This means we will do the connection via ssh
 - Then create one shell script as shown in the image for inserting the records into database.
 - Also get one people.txt files with 50 names with age and then move both txt file and script to the db container
 - Then run the script and then check into the database that records are inserted correctly.
-
+- Login into mysql and check the table data, all the names where updated in the db
 
 ***
+## Docker Nginx Web Server + PHP
+- Create one image file which installed nginx over phpfpm.
+- Once it installed then update the docker-compose file to add the web application from this new created image.
+
+![php_nginx](https://github.com/007chiragshah/Jenkins/assets/131476637/bc0ac04c-89c9-4045-920e-059fb75b39d8)
+
+- Once it done then run the 'docker-compose up -d' command to bring container up.
+
+![index_php](https://github.com/007chiragshah/Jenkins/assets/131476637/ad018ff9-30a0-4dae-a8e2-2b7283399a79)
+
+- Once it up then login into this container and prepare one index.php file at /var/www/html/
+
+![jenkins_php](https://github.com/007chiragshah/Jenkins/assets/131476637/04f38bd4-8e1e-45eb-9f9a-71e0ae7dda88)
+
+- Then on browser run 'jenkins.local:80' it will load the php page.
+
+**Leaving this topic is highly based on the PHP**
+
+***
+# Jenkins Security
+## Enable/disable Login in Jenkins
+![without_secur](https://github.com/007chiragshah/Jenkins/assets/131476637/5bf232c5-6f83-43e1-826c-553df2de9d37)
+
+- Go to the manage jenkins > configure Global security.
+- HEre if you remove the check mark from enable security and click on the save then when anyone want to login it will not ask for the password 
+  and it will open with insecure mode.
+- Same way you can update the access control part as you required.
+
+***
+## Allow User to Sign up
+- Go to the manage jenkins > security > Authentication
+
+![allow_user](https://github.com/007chiragshah/Jenkins/assets/131476637/51510715-2602-44d8-90c5-89315a40e6dc)
+
+- Under jenkins Own user databases you will find an option as "Allow user to sign up" mark the check box and click on the save.
+- Then logout and login again, then you can see the option it will ask you sign in or create an account.
+- So once you create the account and login the account name is showing same as you mentioned and now you can create your jobs.
+- But there is one issue this user has the same all admin access which admin user have means this user can add or delete any job or can run   
+  any job means user able to do all the same things which admin user is doing.
+- So we need to take care while assigning this access.
+
+***
+## Install powerful security plugin
+- Install the plugin 'Role-based Authorization Strategy'.
+- Goto the Manage Jenkins > Security > authoruzation
+- In dropdown you will see the option 'Role-Based Stratagy'
+- Select that option and click on the save.
+
+***
+## Create User Manually in Jenkins DB
+![access_denied](https://github.com/007chiragshah/Jenkins/assets/131476637/9de9a601-3163-491c-8e6a-74e94bd626f5)
+
+- now create one user and try to to login with that user.
+- You will get an error while trying to login as "Access Denied, User is missing overall/read permission"
+- As we have seen earlier that when we creates one user and then successfully login to jenkins and able to do all the things which admin user 
+  can do but as of now we are getting an error, why?
+- It is because we have installed the plugin 'role-Based stratagy'
+- User cannot able to do anything by default until you explicitly assign any roles.
+***
+## Create Read Only role
+![manage_roles](https://github.com/007chiragshah/Jenkins/assets/131476637/897a30aa-6941-4c9d-a835-7e8095207b67)
+
+- Goto the Manage Jenkins > Manage and assign roles.
+- Here you can see the admin user has all the access.
+- Now give the name of role and click on the add role and select only read permission and then click on the save.
+- So now one read only role is created.
+
+***
+## Assign Role to user
+![assign_role](https://github.com/007chiragshah/Jenkins/assets/131476637/236fa623-e6e9-4091-b15a-4cecca684777)
+
+- Goto the Manage Jenkins > Manage and assign roles > Assign roles
+- Here add user name in User/group add and click on the add
+- Now login with that user and you can see the error has gone.
+- But that user is not able to see the any jobs that's because we have not assigned that to that user.
+
+![job_read](https://github.com/007chiragshah/Jenkins/assets/131476637/c0ce86df-0361-450e-9636-577423f11db8)
+
+- So go again to Manage Jenkins > Manage and assign roles > Manage roles
+- Here in that we have click read in overall, same we need to select under job
+- This will now shown in globale roles and for that user select the read-only role and click on the save.
+- Now refresh the page of that user and now jobs are coming for that user.
+- Now if user goes into any jobs he cannot do anything with the jobs as he has only read rights.
+
+***
+## Create Role to Execute jobs and assign it to user
+- Here goto Manage Jenkins > Manage and assign roles > Manage roles
+- Create new role as we did earlier and then in this role assign read in overall and from jobs assign build and read.
+- Click on add role and then in assign this role to user as we did earlier.
+- Now login with that user and go into any job which is created.
+- You can see now build parameter button is comming and if you build that job its also running successfully.
+
+***
+## How to restrict jobs to user using project roles
+- Now in project roles we can create the roles with patterns.
+- So to do this goto the Manage Jenkins > Manage and assign roles > Manage roles
+- Here create one role in global role which has only read rights for overall.
+
+![project_role](https://github.com/007chiragshah/Jenkins/assets/131476637/8c1ac514-b998-4929-ba24-710b17ef5c9a)
+
+- then in project roles need to create role so in role to add give role name and in pattern need to define pattern.
+- Lets say i want to give rights of all the job which starts with ansible so i will give the role name as Ansible and in pattern i will  
+  mention pattern as ansible-*, means all the jobs which will starts with ansible only these jobs user can see to whom we assign this role.
+- Then once role created select read  rights for the job and click on the save.
+
+![itemrole_assign](https://github.com/007chiragshah/Jenkins/assets/131476637/bdd1fafd-c8b6-4cf8-a0dc-f6a4af0fd3ed)
+
+- Now go into the assign roles and in that in global role assign new global role to the user and then below you can see there is named item 
+  role, in that create the user whom we want to give that ansible role lets say we will keep same user then assign the ansible role and click  
+  on the save.
+
+![ansible_job](https://github.com/007chiragshah/Jenkins/assets/131476637/48c7d635-a5f9-4279-9a0f-3ed8f7492611)
+
+- Now login with that user and as you can see that user is only able to see the jobs which are starting with the ansible.
+
+***
+# Jenkins Tips and Tricks
+##  Global Environment variable in Jenkins
+- Please refer to link - https://wiki.jenkins.io/display/JENKINS/Building+a+software+project
+- Here you will find all the environment Variable with its description and all these variables will be availabe for all the jobs we are 
+  running.
+
+![global_env](https://github.com/007chiragshah/Jenkins/assets/131476637/ac21661f-78e5-47fc-862f-8608b6f7d258)
+
+- So for example create a new job named ENV and do the build steps as below:
+- Here we have 3 global environment and now when we click on the build we can see the output as below
+
+![output](https://github.com/007chiragshah/Jenkins/assets/131476637/6659b1e4-6ca9-4e76-92ae-6992d9f1c4b7)
+
+***
+## Create your own custom globale env variable
+![global](https://github.com/007chiragshah/Jenkins/assets/131476637/742bbcb6-a25e-4e43-bf68-1a35aca5926d)
+
+- To create this go to the Manage Jenkins > Configure System > Global Properties
+- In this check mark the Environment Variables and then you can create the as many variable as you want by clicking on add.
+- We can use this as we have used the deault global variable in previous section.
+
+***
+## Modify the Jenkins URL
+![revers_proxy](https://github.com/007chiragshah/Jenkins/assets/131476637/3c051500-25b3-4557-9cb4-69b17764af2e)
+
+- AS we are using the local DNS which is hitting IP of our machine, we can see this error when we goto the manage jenkins.
+- So to remove this error goto the manage Jenkins > system > Jenkins location
+- Here as you can see in URL ip is mentioned so update the URL and replace the IP with local dns which is jenkins.local and save.
+- Now see in Manage Jenkins the error is gone.
+
+***
+## Meet Jenkins cron - Learn how to execute job automatically
+- 
