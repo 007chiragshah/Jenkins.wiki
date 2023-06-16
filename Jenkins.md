@@ -675,4 +675,69 @@ ansible_connection = ssh  --This means we will do the connection via ssh
 
 ***
 ## Meet Jenkins cron - Learn how to execute job automatically
-- 
+- by using this we can set the time on which our jobs will run automatically.
+- So to do this goto the job which is ENV > configure > Build Triggers
+- Here select the option build periodically and it will give you one text box in which you can specify the cronjob expression for time
+- Lets say if you want to run the job at 1 PM every day then the expression will be 0 1 * * *
+
+![cronjob](https://github.com/007chiragshah/Jenkins/assets/131476637/7bcafc7e-cef6-49b9-a2ce-dfb0268e39b6)
+
+- When you use this expression it will give you the warning "Spread load evenly by using ‘H 1 * * *’ rather than ‘0 1 * * *’".
+- Here, H stands for Hash To allow periodically scheduled tasks to produce even load on the system, the symbol H (for “hash”) should be used wherever 
+  possible. For example, using 0 0 * * * for a dozen daily jobs will cause a large spike at midnight. In contrast, using H H * * * would still execute 
+  each job once a day, but not all at the same time, better using limited resources.
+- So if you are not running so  many jobs at a time then its fine to use  or else you can use the H.
+- In our example we will run the job every minute to check if job will runniing automatically after every minute or not.
+
+![cron_out](https://github.com/007chiragshah/Jenkins/assets/131476637/16cfecd1-4043-4d4b-9eb4-c467ab4ba193)
+
+- As seen our job is runs automatically as you can see in the image it is showing as 'Started by timer'
+
+***
+## How to trigger jobs from external sources
+- For this we will create one user say name jenkins_jobs
+- Then create one role with read rights in overall and read and build rights from the job.
+- Now assign that rights to new created user so now this will have rights to trigger or run all the jobs.
+
+***
+## Tigger the jobs with shell script 
+### With No Parameters
+- To do this we need to use the crumb which is work as token means first we need to generate crumb (token) and then we will use that token to run the build.
+- so to generate the crumb use the below command:
+   - crumb=$(curl -u "jenkins:1234" -s 'http://jenkins.local:8080/crumbIssuer/api/xml?xpath=concat(//crumbRequestField,":",//crumb)')
+- Here,
+     - We use the curl command
+     - Then -u for user and we have given username and password
+     - -s is used for silent
+     - then we have used the jenkins url
+     - After URL is the endpoint of the crum which will remain constant 
+- then we need to use the below command to do the build for the job
+   - curl -u "jenkins:1234" -H "$crumb" -X POST http://jenkins.local:8080/job/ENV/build?delay=0sec
+- So the URL we will get by going to respective job > configure and then right click on the build and copy the link address.
+- Put this 2 commands in shell script and run the script and you can check if job is build or not.
+
+### With Paramter
+- So in with parameter the crum url will remain the same.
+- In other URL copy the link as said above but there we need to make some changes 
+   - curl -u "jenkins:1234" -H "$crumb" -X POST http://jenkins.local:8080/job/ENV/buildWithParameters?MySQL_HOST=db_host&MySQL_USER=root&MySQL_PASS=1234
+- Here changes are,
+            1. use buildWithParameter? instead of build?
+            2. then after ? pass the variable and its value. you can pass multiple variables with & seperated like var1=val1&var2=val2&var3=val3
+
+***
+## Troubleshooting: Githooks throwing 403 forbidden errors?
+- Hey, there!
+- There's a chance your githooks won't trigger correctly with 403 erros. This is due to a jenkins major upgrade, which modified something called CSRF in 
+  Jenkins, that protects you against DOS attacks.
+- Info: https://jenkins.io/doc/upgrade-guide/2.176/#SECURITY-626
+
+Resolution:
+- Install a plugin named Strict Crumb Issue
+- Go to Manage Jenkins -> Configure Global Security -> CSRF Protection > Select Strict Crumb Issuer > Click on Advanced > Uncheck the Check the session 
+  ID box > Save it.
+- It should look like this:
+
+![csrf](https://github.com/007chiragshah/Jenkins/assets/131476637/27d193fa-d021-4b87-94e7-ebccc50a33b0)
+
+***
+## 
