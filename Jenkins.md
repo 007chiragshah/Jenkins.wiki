@@ -740,4 +740,146 @@ Resolution:
 ![csrf](https://github.com/007chiragshah/Jenkins/assets/131476637/27d193fa-d021-4b87-94e7-ebccc50a33b0)
 
 ***
+# Jenkins and Email
+## Integrate jenkins with AWS simple email service
+- First ensure that mailer plugin is installed in jenkins.
+- Now goto the amazon console and in amazon simple mail service register and verify your email
+- Now in AMzone goto the SMTP setting > create SMTP creadentials > give the IAM user name > create
+- Now download that credentials and again goto the Amazone email service for smtp details
+- Now in jenkins goto the manage jenkins > configure system > Jenkins Location and there configure the email if not done
+- Then on same page goto the Email notification do the configuration as below:
+   - SMTP server - provide smtp endpoint from AWS email service > smtp setting
+   - Click on advance
+   - Provide SMTP username and password  which we have created on AWS and downloaded
+   - Select the option use TLS
+   - Provide the port for TLS support from AWS
+   - Then provide email for reply to address
+- Test the configuration, if it is successful you will get the test email from jenkins
+
+***
+## Integrate Jenkins with gmail
+- There is only change in the SMTP details which are as below
+  SMTP server: smtp.gmail.com
+  SMTP USer: your email of gmail
+  SMTP Pass: you gmail password
+  SMTP Port: for TLS 587 and for SSL 465
+
+***
+## Add notification to jobs
+- To do so goto the job > configure > post build steps > select email notification
+- So here we have 2 options to select in which situation mail notification will come
+   1. When any build has the issue 
+   2. When build come back to normal
+- Configure this and click on the save.
+- Now goto the build environment and in shell pass the incorrect command lets say 'echo1'
+- Then save the configuration and click on the build
+- So now job will fail and if you check the output of console at below it is mentioned that email sent to chirags603@gmail.com as we have mentioned this 
+  mail for reception.
+
+- Jenkins Failed build 
+![jenkins_console](https://github.com/007chiragshah/Jenkins/assets/131476637/a75c03b8-a999-46c6-adc0-38ecd12a218c)
+
+- Faild build email
+![gmail_notification](https://github.com/007chiragshah/Jenkins/assets/131476637/e8268cea-0918-46b0-9840-b0b478e04687)
+
+- First success build after issue
+![first_success_After_issue](https://github.com/007chiragshah/Jenkins/assets/131476637/881bbbb0-cd7b-4ad7-8569-4d78608a56de)
+
+- First success notification that build come back to normal
+![gmail_success](https://github.com/007chiragshah/Jenkins/assets/131476637/28ee67f3-adea-4324-bac7-01db0596618f)
+
+- Another success build after build comeback to normal but this time no mail notification sent
+![another_success build](https://github.com/007chiragshah/Jenkins/assets/131476637/ea1066c7-a83a-4f28-a7c5-3e93d34664bc)
+
+- Now check the gmail and you will get the email from the jenkins with the whole console output.
+- And once build comes to normal first time after some issue it will again sent one email say build comes to normal.
+- And then after if build is giving successful outputs it will not sent an email
+
+***
+# Jenkins and Maven
+## Install maven and git plugin
+- Go to the manage jenkins > plugins and install maven integration and git plugins
+- Keep note that git plugins might be installed at the time of jenkis installation so if you not found git plugins in available plugins check into 
+  installed plugin.
+
+***
+## How to clone Git repository from Jenkins
+- create one new job say maven-job
+- Search for the simple maven app on google and you will get the link for git - https://github.com/jenkins-docs/simple-java-maven-app
+- We will clone that git to our jenkins
+- So open that URL and copy the clone url
+- In jenkins goto the job > configure > general > Source code management > select the git > past the clone url > save
+- Now click on the build and check the console output you can see it succeed.
+- Now it is succeed but where to find the cloned files of maven app
+- So remember one thing that jenkins will store all the jobs and its activities to /var/jenkins_hone/workspace/
+- So goto tha path on the console and go into your job folder and run command 'ls -la' it will list all the files and match those files with the files on 
+  github of maven sample app. 
+
+***
+## How to build JAR using maven
+- First in jenkins goto the manage jenkins > tools > maven job > give the name of maven tool > slect the version
+- Now goto the job > configure > build step > select invoke top-lvel maven targets > select maven version
+- Now for our case we will create the jar so copy the build command '-B -DskipTests clean package' from github > jenkin > jenkins files and paste it in goals and save it.
+- Now click on the build and it will first fetch the data from that space and store the output on that same space.
+
+***
+## Test the Code
+- Once above installation done then need to test the code
+- So for in build step add the same 'invoke top-lvel maven target and then select the maven version and in goals provide test.
+- So it will fetch the test code from work space and run the test on that
+
+***
+## How to deploy JAR
+- Take note that once all the test are success then deploy the jar because if any test is fail and if you deploy the jar then job will fail.
+- So to deploy the jar go to job > configure > build steps > select option shell commands > give command java -jar /var/jenkins_home/workspace/Maven-Job/target/jar_file
+- Remember that jenkins are storing data of every job in that work space.
+- once done click on the build and check the console output.
+
+***
+## Display the test result with graph
+![raph_test](https://github.com/007chiragshah/Jenkins/assets/131476637/93a151e9-7b9f-43b0-bea7-87928c858488)
+
+- Behind the scene in maven as test is going it is creating one test report in the workpace/maven-job/target/surefirereports/*.xml
+- so we need to copy this path because our root directory is workpace/maven
+- go to the job > configuration > post build step > select option display JUnit test result report > provide the report path > save
+- click on build for 2 3 times and it will display the result in graph
+
+***
+## Archive the archifect
+- Jenkins gives facility to archive the result or jar in java
+- So to do this go to the jon > configure > post build step > select the option archive the archifect
+- HEre provide the path with respect to root directory which is target/*.jar in our case
+- Then click on advance and selcet the option that archive artifacts only if build is successful as we do not want to archive failed build.
+
+***
+## Sent Email Notification of maven job
+- Configure the email notification as we did earlier in previous task
+
+***
+# Jenkins and Github
+## Crate the Git Server using Docker
+- Before coming to this first check the requirements on - https://docs.gitlab.com/ee/install/requirements.html
+- If your system is matching with the requirements then proceed further
+- take the sample docker-compose image from https://docs.gitlab.com/ee/install/docker.html#install-gitlab-using-docker-compose
+
+
+- And modify image little bit as below and update the docker-compose.yaml file
+- Then run the command docker-compose up -d command to create the container.
+- It will take time to install image and once image is installed check the logs of it 'docker logs -f git-server' so you can see it is getting installed and will take few minutes more to complete.
+- Once it done then register its host which we have mentioned in docker-compose file to local dns.
+- Then open the url in the browser. the username is root and change the password and then login.
+- So this is it we have now our own git on the docker
+
+***
+## Create one repository
+- Login into the git and create repo
+- Then create one project under that repo.
+
+***
+## Create one user and assign that user to that project
+- go to setting > user > create one user
+- Then go the project > Manage access
+- And assign the user and also assign the manage role to that user.
+
+***
 ## 
