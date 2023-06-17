@@ -510,6 +510,198 @@ Resolution:
 - Then to do so goto the Job > Configure > Build Environment > select option "Abort the build if it stuck"
 - Then configure the time, min 3 min > then select the action and click and save.
 
+***
+## Time Stamp
+- We can add the time stamp to the console output, as of now there is not time is showing in the console output.
+- To do so goto the job > configure > build environment > select the option "add timestamp to the console output"
+- Save and apply
+- Now run the build and you can see the output with the time stamp
+
+***
+## Enable/Disable job
+- We can enable/disable the jobs in jobs it self.
+- When you go into the job at right hand side you will see the option for the disable and once you disable the job the build option will be removed.
+- And once you enable the job build option will start appearing.
+
+***
+## Build a job concurrent or parallel
+- As of now when we click on the build option 2 3 times on same time then at a time only 1 build will run rest will go in queue(pending).
+- Once the running job get completed after then only other job will start running.
+- But now what we want is to run multiple jobs parallel
+- So to do that go into the job > configure > general > select the option "Execute concurrent builds if necessary" > apply and SAve
+- Now if you click on the build 2 3 times, 2 jobs will run parallel it is because remember we have configured 2 in "# of executors"
+
+***
+## Retry Count
+- As of now what happening is whenever we getting an error the job is getting failed instant.
+- But there might be some reasons like connctivity issues in that case we want that if first time we get an error it will check again after sometime and after certain check if still we are getting an error then it will failed the job
+- So to do this we need to go into jobs > configuration > general > advance > select retry count option > mention the retry counts > apply & save. 
+- Now run the job with incorrect code and see it will try again and again till the counts you have provided withing the 10 second of inr=terval.
+- Means if you have provided retry count 3  it and if job get failed after 10 second it will check again and again if it failed then again it will check 
+  after 10 second and still if it is failed then it makes the job failed.
+
+***
+## Throttle build
+- If we have need that our build can run only for 3 times a day or hour or min then we can set this.
+- There will be option for second, minute, hour, day, week, month, and year so we can use this option and can set the count.
+- To do so you can go into the job > configuration > general > select option throttle build
+- When you select the count and period then it will calculate the average run time between builds for example if you select count 3 and period 1 minute 
+  then there will be average time between 2 build run is 20 sec.
+- so it will change according to count and period selected.
+
+***
+## Custom Workspace
+- By default jenkins workspace is /var/lib/jenkins/workspace
+- So whenever you create any job will be saved in this workspace and the files related to that will be stored in this workspace/job_folder/
+- Now if you have requirement to store perticular job's data to custom workspace than we can set the custom work space.
+- So to do goto the job > configure > general > advance > select option 'custom work space' > provide the path > apply and save.
+- Now once it set then run job to create one file under one folder and then build the job
+- once job is build go to the terminal and check over that workspace.
+
+***
+## Change display name and project name
+- So to change the job name in dashboard go to the job > configure > general > advance > select option change display name.
+- Provide the name you want to give and then click on apply and save
+- Now when you go to the dashboard you can see the new name will be displayed in the dashboard but the project name will be older one.
+- So to change the project name goto the job and in left hand side where build, configure etc option available in that column at last you will see the 
+  rename option, so from there you can change the job's project name.
+- And if you want to delete any job from same place you can find the Delete option just above the rename option, click on that and your job will get 
+  deleted.
+
+***
+## block build when upstream/downstream project is running
+- Upstream means parent project and downstream means child project
+- So as we have learned before we can trigger the job by other job so the job which is triggering other job will called parent job and the job to which 
+  it is triggering is called child job.
+- So now technically when we do the triggering then once parent job is done only then child job will start building but during the parent job running we 
+  can also build the child job manually so it is also start building parallelly and vice versa.
+- So to avoid this we can enable the option block build when downsteam project is building in parent job and block build when upstream project is 
+  building. 
+- So once we make this configuration in both the build respectively then while parent job is running if we build the child job manually it will go into 
+  the pending state until parent job building is done and same is true for the child job.
+
+***
+
+
+***
+## Create first jenkins pipeline
+- There are 3 methods for pipe lining, so we start with the basic one which is build pipeline.
+- Install the plugin named build pipe-line
+- Then create 2 jobs which will be our 2 dummy project say one is project-test-build and other is project-test-deploy
+- Now we will configured that project test deploy will automatically run once project test build is completed and its stable
+- then we configure the view to see build in pipeline by going to dashboard > view > select view build pipeline
+- first give the  view name lets say project 1.
+- our view will be in parent/child format as you can see we need to select the option for upstream/downstream project
+- Select the pipeline flow in that we will select the initial job which will be project-test-build as we have configured it as parent job and once it 
+  done child job will start building, 
+- Then click on apply and save
+
+![pipeline_view](https://github.com/007chiragshah/Jenkins/assets/131476637/8a7e8d10-f07b-44b8-b718-201ac0ebe3bc)
+
+- so once view configured we can see our pipeline as shown in the image.
+- Now click on the run and as job build is getting completed the color of project will be turned out as green.
+
+![pipeline_completed](https://github.com/007chiragshah/Jenkins/assets/131476637/13b08b8e-fea4-4927-adad-91e017987b2d)
+
+- So this way we have configured the simple basic pipeline.
+
+***
+## Continuous Delivery/ Continuous Deployment
+### Continuous Deployment
+- In this pipeline we do not need to give manually approval while the time of deploying the code on production environment, in this code will be deployed 
+  on production environment automatically if the build is tested successfully.
+- So for this create 3 projects: 1. Project-build-test, 2. project-build-deploy, and 3. project-build-prod
+- So in first project will configured post build > select the option "build other project" and in that we will select project-build-deploy
+- So it if our project-build-test job successfully only then project-build-deploy will run automatically
+- Same configuration will do in project-build-deploy and in that we will select the project project-build-prod
+- so first build done successfully then our build will run on the prod.
+- This way we will achieve the continuous deployment.
+
+### Continuous Delivery
+![c_delivery](https://github.com/007chiragshah/Jenkins/assets/131476637/78ee6c72-5cba-4818-9aae-d9f43370dbd5)
+
+- In this pipeline build will run automatically and deployed on test environment but at the time of deploy build on prod we need to give the manual 
+  approval even though out build run successfully on test environment.
+- So in this we will use the 3 same project but only difference is in project-build-deploy in post build step we will select the option "build other 
+  project (manual steps).
+- So the first two project which will run on test will automatically but the project project-build-prod will not run automatically even though first two 
+  build successfully, as it is waiting for the manual approval.
+- So as you can see in the image it will not run and we need to click on the trigger which shown at bottom right side of that KPI card and once we click 
+  on the trigger this job will run.
+
+### Parallel jobs in jenkins pipeline
+- So now what if we want once our job 1 which is project-build-test is done then our 2 jobes one which is already there project-build-deploy and other 
+  which is project-build-code-test run parallel.
+- So to do so we will create new job say project-build-code-tes.
+- Then in project-build-test > post build steps, we have mentioned one job which is project-build-deploy so at same place we will mention our new job 
+  which we want to run parellel to this which is project-build-code-test by comma seperated.
+- Then go into the pipeline and run the pipeline.
+
+***
+## DEploy WAR to tomcat server (Manual Steps)
+- So here we will plane first how we will create the pipeline
+   - Unit Test (mvn test) --> Build (mvn install) --> deploy on test server --> deploy on prod server
+- Once unit test and build will completed it will generate the war file, which we will use to deploy on test and prod server.
+- So perform below steps for manual debug:
+  1. Clone your project from git to local system with git clone command
+  2. Test the code with maven command which is the tool for java, if it is not installed on your system install this with 'sudo apt-get install maven'
+  3. Once MAven is installed, run the test with command 'mvn test' but make sure you running this command from the directory where pom.xml file is 
+     present, as it will run all the test cases mentioned in the pod.xml.
+  4. Once testing is done it will create the target folder
+  5. Now run the 'mvn install' command which will generate the war file of your project under the target folder
+  6. copy that war file to /tmp folder
+  7. Now we want to deploy this war file to tomcat server
+  8. so as of now install the tomacat server on local machine with the help of the command: 'sudo apt-get install tomcat9'
+  9. Once its installed verify it by running the your_system_ip:8080 on browser as tomcat by default runs on the port 8080
+ 10. We have 2 ways to deploy war file on the tomcat server: 1. with CLI, and 2. through UI
+     1. With CLI:
+        - Now goto the path /var/lib/tomcat9/webapps --This path might be different on the different OS, this is for ubuntu
+        - Now copy the war file from /tmp/ to here with name app.war
+        - once it copied you can see the folder with the same name 'app' got created.
+        - Now if you access the URL 'your_system_ip:8080/app' you can able to see the output of the war file
+        - And once you remove the war file then the folder with name app will also get removed.
+     
+     2. With UI:
+         - As we have verify tomcat on browser on that it will show you to install the tomcat9-admin so install it on local system
+         - On same page there is a link for the web application so click on that and it will ask you for the username and password.
+         - but we don't know the username and password so enter any randome username and password it will throw the error
+    
+           ![tomcat_browser](https://github.com/007chiragshah/Jenkins/assets/131476637/c21050bb-73a3-4e3f-bc4b-eafcf132ce0d)
+
+         - On that error page it will ask you add these 2 lines into config page which is at /etc/tomcat9/tomcat-user.xml
+         - Enter those 2 lines in this at the bottom and update the username and password
+         - Restart the tomcat9 service to take in effect of the change
+         - Reload that webapp page and it will again ask you for the username and password and provide the same and click on the sign in
+         - Once you login it will show you once web page and in that in war section you can simply upload the war file and click on the deploy
+         - Once it installed then there is one path will be added with app name at starting of the page
+         - When you click on that path it will give you the output of the war file
+         - In backend it is doing the same thing which we have done with CLI
+
+***
+## Deploy War to Tomcat Automation
+- First install the 3 plugins which we will use 1. build pipeline, 2. Maven Integration, and 3. deploy to container
+- Create 4 project named: 
+      - 1. HelloWorld-Test (maven project), 2. HelloWorld-Build (maven project), 3. HelloWorld-Deploy-Test, and 4. HelloWorld-Deploy-Prod
+- Set the pipeline accordingly
+- Now we need to configure the maven tools from manage jenkins > tools > select the maven option
+- Once it done in 1st project clone the git url which we have used and also configure the maven command test
+- In 2nd project do the same configuration but replace test command with install 
+- Now in vM configure 2 servers one for test and other is prod and in both the server install tomcat9 and do the configuration as we have done while UI 
+  in previous task (install tomcat9-admin, update username and password).
+- verify the same by login into the ui from browser with username and password
+- Now run the project pipeline and check the output
+- In second project we will get the war file so now we will archieve this war file with artifact archive option
+- Go to the second project build > configure and select the option archive artifacts and in that mention the path as **/*.war
+- Now run the project again and now in build project console output you can see that our war file is archived
+- Now we need to copy that war file to our test and prod environment so to do that we need to install one plugin name 'Copy archiract'
+- Once it's installed go again to build job (2nd) > configure > general > select the option copy archive artifact
+- In that mention which project can copy the archive, in our case we will mention "HelloWorkd-*" as our all the project starts with HelloWorld
+- now in project 3 do the same configuration copy archive from and mentione the project name
+- Now to copy the war files to container need to install one more plugin to copy file to container
+- Once plugin install go to the project 3 and in post build action > the copy container with war file path **/*.war, in container path mention the path 
+  which is /app, select tomcat9 from add server, provide credentials and URL of our test server which we installed on VM and 
+- Same do the configuration for prod server in project 4
+- Now we can also configure the poll SCM in project one so it will get trigger if any new commits comes to git code
 
 
 
@@ -521,21 +713,7 @@ Resolution:
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+ 
 
 
 
@@ -1074,9 +1252,6 @@ Resolution:
 - go to setting > user > create one user
 - Then go the project > Manage access
 - And assign the user and also assign the manage role to that user.
-
-***
-
 
 ***
 
