@@ -8,7 +8,24 @@
 - Of course, these days Jenkins' is being used a lot for a continuous integration and for continuous delivery.
 
 ***
-## Build the Lab
+## Why Jenkins?
+- There is one software life cycle as below
+   1. Plan 
+   2. Code
+   3. Build
+   4. Test
+   5. Release
+   6. Deploy
+   7. Operate
+   8. Monitor
+
+- This cycle means continue integration and delivery, which we can plan with the use of jenkins.
+
+***
+# Install Jenkins with Docker
+- To install jenkis on system follow the link - https://www.jenkins.io/doc/book/installing/linux/
+
+## Build the Lab with Docker
 - If windows then install the VM for linux with any iso and if it is MAC or linux then move forward to install docker
 
 ### Install Docker
@@ -110,33 +127,44 @@ Resolution:
 - docker-compose start jenkins        -- To Start the jenkins service
 - docker-compose restart jenkins      -- To Restart the jenkins service
 - docker-compose down                 -- To remove the service but keep in mind that the data we have copied in host will remain the same
-- docker-compose up -d                -- To up and install containers and if we making up 2nd time and if volume is there then our container will remain 
-                                         the same
+- docker-compose up -d                -- To up and install containers and if we making up 2nd time and if volume is there then our container 
+                                          will remain the same
 
 ***
 # Getting Started with Jenkins
 ## Creating the first Job
-- OK, in this video, we're going to create our first yapp, it's not going to be a huge yupp. 
+- OK, in this video, we're going to create our first Job, it's not going to be a huge yupp. 
 - Is it going to be pretty simple because it's our first job in the future.
 - We're going to do more interesting things.
-- So to create a job, we can click here or create a new item.
+- So to create a job, we can click create a new item.
 - So let's click on the create new item and now we need to give it a name.
 - So let's say that we want this job to be called my first job. So my first job.
 - We're going to click on the freestyle project, which is a simple project, and we click, OK.
 - After this, you are going to see this screen with all of these configuration. Don't worry.
 - I know it could be like overwhelming or something, but it's pretty simple.
 - So the first thing that we're going to do or a difference in that I want you to keep in mind is that a task is in Jenkins called a job.
-- So you're probably going to see everywhere people using the concept of job in a job is nothing but a task, something that is going to be done.
+- So you're probably going to see everywhere people using the concept of job in a job is nothing but a task, something that is going to be   
+  done.
 - That's a job. So we're confident in here, a job or a task.
 - But the concept in Jenkins is a job.
 - Now follow the below steps to create a job.
   - Click on the create job or + New Item
   - Give the name of the job
   - Then go into the build environment and in build step select the execute shell
-  - write the simple command 'echo "Hello World.." and click on the save.
+  - write the simple command 'echo "Hello World.." and click on the apply & save.
   - Once it done click on the build now and our job will done
   - you can check in the build history > console output
 - Keep note that this build will be run inside the container not on the host.
+- So who is running the job ? at what path job is running ? 
+- So in terminal we can run the command with user we are logged in and also knows the path so what about this ? so to know in current build 
+  add the commands: 1. whoami 2. pwd ,Then run the job with build now
+- So in the output you can see the jenkins is the user and the path is /var/lib/jenkins/workspace/Demo_first/
+- So jenkis will create path for all the jobs at /var/lib/jenkins/workspace.
+- Also we haven't create any user named jenkis but as we see the output it say jenkins user is running the job, so does it come? SO answer is 
+  whenever you installed the jenkins it by default creating the user jenkins.
+- So you can verify the same by passing the command 'touch sample.txt' in the job and build the job.
+- Then it shows file is created but where so as said above by default jenkins is creating the files to its path /var/lib/jenkins/workspace
+  /respective_job_name/ which is demo_first here.
 
 ***
 ## Redirect your First Job's output
@@ -145,20 +173,289 @@ Resolution:
 - Here it will not print the output but it will create the file named info under /tmp folder under the container.
 
 ***
-## Run the shell script from the jenkins
-- As in the container we cannot able to use the vi because jenkins container has downloaded the software which it is going to use so there is not software installed like vi, nettools etc.
-- So what we do it we will prepare one shell script on the docker host and then we will copy that script to container.
-- So prepare one shell script which print the "Hello, Chirag Shah"
-- In this we are going to use the positional arguments means the name we will give while running the script.
-- So once script is ready copy it to the container with command: 'docker copy script.sh jenkins:/tmp/script.sh
-- once it done login into the container and check that file is placed or not.
-- Now in jenkins again go into the my-first-job > Configure > build environment
-- Now in build steps write the command: /tmp/script.sh "chirag shah"
-- Click on save and then click on build now 
-- You can out script executed successfully it means it is taking the positional arguments which we are passing while running the script.
+## Dashboard & Search Panel
+### Dashboard
+
+![dashboard](https://github.com/007chiragshah/Jenkins/assets/131476637/03430058-56e1-443c-b88a-916747bcd05d)
+
+- Understanding of each column in this dashboard
+  1. s (status)    = Shows the current status of job
+  2. w (weather)   = Shows the aggregated status of the job means the symbol is vary according to job result success/fail
+  3. Name          = Shows the name of job
+  4. Last Success  = Shows the time when build was last succedd
+  5. Last Failure  = Shows the time when build was last falied
+  6. Last Duration = Show the duration of build run
+
+### Search
+- You can manually go to search or with the help of the ctrl+k
+- Now there are different use of search bar
+  1. If you search the job name and if there is multiple job start with same name it will display all the jobs and you can click on the job 
+  2. If you know the proper name of your job and in search if you mention the full name of the job it will redirect to that job directly
+  3. then if you search jobname configure so it will directly take to configure page of that job
+  4. If you search as jobname buildnumber then it will take you to that build
+- So like this you can perform many operation and it will save from multiple clicks
+
+- Also one note that always use the proper naming for the job let's say your project name is test then naming should be as
+   - testproject-build
+   - testproject-dev
+   - testproject-dev-deploy
+   - testproject-prod
+   - testproject-prod-deploy
+- So when we use view in future and if we want all the test project comes then we can easily get this and also helps in to search easily.
 
 ***
-## Add Parameter to Job
+## Basic understanding of Configuration
+- so for configuration we need to go to Dashboard > Manage Jenkins
+- Here you can manage all the works related to the administrative tasks.
+- So in Manage configuration you can see different configuration like 
+  - system configuration for all the system related configuration
+  - tools - Here you can configured the tools like maven, ansible,Git, JDk and we can get the tools as we installed the plugins
+  - Plugin - We can add/remove different plugins
+  - In security we can manage credentials, user, security access
+- These all are comes with installed plugin and it can be vary based on plugin delete or install.
+- If you go to the configuration > system then you can see all the info related to system like
+   - Home directory - /var/lib/jenkis
+   - System Message - if you write anything will be displayed on the dashboard, you can use this to give any critical notifications to user
+   - # Executors - How many jobs can run at a time
+   - Jenkins Location - Here you can find the URL of jenkins, email of sys admin etc ..
+- So there are many tools and plugins are there which we learn in upcoming lactures
+
+***
+## Install Plugins
+- So to install plugin goto the Manage jenkins > Plugin
+- Search in available plugin for theme change which is simple theme
+- Once it installed restart the jenkins.
+- Now as we discussed we need to go in system configuration for any system related change.
+- so go there and search for theme and here we need to mention the CSS url which we get from - http://afonsof.com/jenkins-material-theme/
+- Now update same in system config and click on apply an save.
+- you can see the theme is changed.
+
+***
+##  Create User
+- Create one user by simply go to Manage jenkins > Manage User > create user
+- Once user is created login with that user.
+- Now you can see that this newly created user is also able to see all the jobs and can do all the things with jobs that admin user is doing
+- Why that user can do anything as we haven't give any permissions, so the answer is when you go to the manage jenkins > security Authrization   
+  you can see there is by default option is selected "Logged-in user can do anything"
+- So because of this configuration this new user has all the access which admin user have.
+- So how to prevent this will see in next lecture
+
+***
+## Install powerful security plugin
+- So to prevent the issue which we faced in last video we need to install role based plugin so we can manage the user roles with this
+- Install the plugin 'Role-based Authorization Strategy'.
+- Goto the Manage Jenkins > Security > authoruzation
+- In dropdown you will see the option 'Role-Based Stratagy'
+- Select that option and click on the save.
+
+***
+## Create User Manually in Jenkins DB
+![access_denied](https://github.com/007chiragshah/Jenkins/assets/131476637/9de9a601-3163-491c-8e6a-74e94bd626f5)
+
+- now create one user and try to to login with that user.
+- You will get an error while trying to login as "Access Denied, User is missing overall/read permission"
+- As we have seen earlier that when we creates one user and then successfully login to jenkins and able to do all the things which admin user 
+  can do but as of now we are getting an error, why?
+- It is because we have installed the plugin 'role-Based stratagy'
+- User cannot able to do anything by default until you explicitly assign any roles.
+***
+## Create Read Only role
+![manage_roles](https://github.com/007chiragshah/Jenkins/assets/131476637/897a30aa-6941-4c9d-a835-7e8095207b67)
+
+- Goto the Manage Jenkins > Manage and assign roles.
+- Here you can see the admin user has all the access.
+- Now give the name of role and click on the add role and select only read permission and then click on the save.
+- So now one read only role is created.
+
+***
+## Assign Role to user
+![assign_role](https://github.com/007chiragshah/Jenkins/assets/131476637/236fa623-e6e9-4091-b15a-4cecca684777)
+
+- Goto the Manage Jenkins > Manage and assign roles > Assign roles
+- Here add user name in User/group add and click on the add
+- Now login with that user and you can see the error has gone.
+- But that user is not able to see the any jobs that's because we have not assigned that to that user.
+
+![job_read](https://github.com/007chiragshah/Jenkins/assets/131476637/c0ce86df-0361-450e-9636-577423f11db8)
+
+- So go again to Manage Jenkins > Manage and assign roles > Manage roles
+- Here in that we have click read in overall, same we need to select under job
+- This will now shown in globale roles and for that user select the read-only role and click on the save.
+- Now refresh the page of that user and now jobs are coming for that user.
+- Now if user goes into any jobs he cannot do anything with the jobs as he has only read rights.
+
+***
+## Create Role to Execute jobs and assign it to user
+- Here goto Manage Jenkins > Manage and assign roles > Manage roles
+- Create new role as we did earlier and then in this role assign read in overall and from jobs assign build and read.
+- Click on add role and then in assign this role to user as we did earlier.
+- Now login with that user and go into any job which is created.
+- You can see now build parameter button is comming and if you build that job its also running successfully.
+
+***
+## How to restrict jobs to user using project roles
+- Now in project roles we can create the roles with patterns.
+- So to do this goto the Manage Jenkins > Manage and assign roles > Manage roles
+- Here create one role in global role which has only read rights for overall.
+
+![project_role](https://github.com/007chiragshah/Jenkins/assets/131476637/8c1ac514-b998-4929-ba24-710b17ef5c9a)
+
+- then in project roles need to create role so in role to add give role name and in pattern need to define pattern.
+- Lets say i want to give rights of all the job which starts with ansible so i will give the role name as Ansible and in pattern i will  
+  mention pattern as ansible-*, means all the jobs which will starts with ansible only these jobs user can see to whom we assign this role.
+- Then once role created select read  rights for the job and click on the save.
+
+![itemrole_assign](https://github.com/007chiragshah/Jenkins/assets/131476637/bdd1fafd-c8b6-4cf8-a0dc-f6a4af0fd3ed)
+
+- Now go into the assign roles and in that in global role assign new global role to the user and then below you can see there is named item 
+  role, in that create the user whom we want to give that ansible role lets say we will keep same user then assign the ansible role and click  
+  on the save.
+
+![ansible_job](https://github.com/007chiragshah/Jenkins/assets/131476637/48c7d635-a5f9-4279-9a0f-3ed8f7492611)
+
+- Now login with that user and as you can see that user is only able to see the jobs which are starting with the ansible.
+
+***
+## Git and clean workspace
+### Without Plugin
+- Create one repo on the git and place some files.
+- Then in jenkins create one job and go to build steps
+- Run the command: 
+     - ls
+     - git clone https://github.com/007chiragshah/jenkins-testing.git
+     - ls
+     - cat README.md test.html
+- Apply and Save
+- build now > Check the console output and same verify in workspace in demo_three all the files got downloaded
+- Once it done and then again if you click on the build now it will give you an error because it again tried to clone and try to create 
+  directory but then it will get an error that directory is already created.
+- So for that we need to clean the work space before build.
+- to do so goto the job > configure > build environment > select option "delete workspace before build starts" > Apply and save
+- Now click on build now again and now it will not give you an error.
+
+### With Git plugin
+- create one new job say demo-four
+- Copy the clone url from git repo which we have just created
+- We will clone that git repo url to our jenkins
+- In jenkins goto the job > configure > general > Source code management > select the git > past the clone url 
+- In branches to build we need to update to main as our branch is main then apply and save
+- Now click on the build and check the console output you can see it succeed.
+- Now it is succeed but where to find the cloned all the files
+- So remember one thing that jenkins will store all the jobs and its activities to /var/jenkins_hone/workspace/
+- So goto tha path on the console and go into your job folder and run command 'ls -la' it will list all the files and match those files with 
+  the files on github of maven sample app. 
+***
+## Trigger build remotely
+- As of now we are going into the job > configuration > then clicking on build now to build the job.
+- But how we can do remotely?
+- So first go to the job > configure > build trigger > select the option "Trigger builds remotely"
+- Here give one authentication token let's say mysecrettoken and then use the url as given JENKINS_URL/job/demo_three/build?token=TOKEN_NAME 
+  where replace the jenkins_url and token and then our build URL will be "http://jenkins.local:8080/job/demo_three/build?token=mysecrettoken"
+- Run this url in browser and you see our job is run remotely.
+- But here some issue when you run this URL on same web page where you are login to jenkins it will run but when you run this URL on other 
+  browser where jenkins is not login then it will ask for the URL.
+- So we will see how we can resolve this issue.
+- To resolve this issue install the plugin say 'Build Authorization Token Root'
+- Once it's installed we need to use the below URL to run the job- buildByToken/build?job=RevolutionTest&token=TacoTuesday
+- UPdate that URL with job_name and  "http://jenkins.local:8080/buildByToken/build?job=demo_three&token=mysecrettoken" and now it will not ask   
+  for the login, so we can use this URL in shell script to run job remotely.
+- to run from terminal we need to use URL - curl http://jenkins.local:8080/buildByToken/build?job=demo_three\&token=mysecrettoken
+
+***
+## Tigger the jobs with shell script  with Crumb
+### With No Parameters
+- To do this we need to use the crumb which is work as token means first we need to generate crumb (token) and then we will use that token to run the build.
+- so to generate the crumb use the below command:
+   - crumb=$(curl -u "jenkins:1234" -s 'http://jenkins.local:8080/crumbIssuer/api/xml?xpath=concat(//crumbRequestField,":",//crumb)')
+- Here,
+     - We use the curl command
+     - Then -u for user and we have given username and password
+     - -s is used for silent
+     - then we have used the jenkins url
+     - After URL is the endpoint of the crum which will remain constant 
+- then we need to use the below command to do the build for the job
+   - curl -u "jenkins:1234" -H "$crumb" -X POST http://jenkins.local:8080/job/ENV/build?delay=0sec
+- So the URL we will get by going to respective job > configure and then right click on the build and copy the link address.
+- Put this 2 commands in shell script and run the script and you can check if job is build or not.
+
+### With Paramter
+- So in with parameter the crum url will remain the same.
+- In other URL copy the link as said above but there we need to make some changes 
+   - curl -u "jenkins:1234" -H "$crumb" -X POST http://jenkins.local:8080/job/ENV/buildWithParameters?MySQL_HOST=db_host&MySQL_USER=root&MySQL_PASS=1234
+- Here changes are,
+     1. use buildWithParameter? instead of build?
+     2. then after ? pass the variable and its value. you can pass multiple variables with & seperated like var1=val1&var2=val2&var3=val3
+
+***
+## Build after other project are build (jenkins upstream and downstream)
+- This means if we want to set that for example once job "demo_three" build done then my this job "demo_four" will run.
+- This we can use for pipe lining the jobs to run one after another.
+- So to do so create one job "demo_four" > configure > build trigger > select option "build after other projects are build"
+- In that mentioned the project name means job after which you want to run this job automatically.
+- Keep note that you can run this job "demo_four" directly by clicking on build now.
+- There are other options are available which can easily understandable by their names such as : 
+   - Trigger only if build is stable
+   - Trigger even if the build is unstable
+   - Trigger even if the build fails
+   - Always trigger, even if the build is aborted
+- So you can choose the option as per your need, we will select first one then click on apply & save
+- Now run the job "demo_three" and see once demo_three will run, "demo_four will run automatically.
+- To make any job unstable go into job > configure > build step > advance > mention exit code lets say 10 and same mention in shell > save
+
+
+***
+## Meet Jenkins cron - Learn how to execute job automatically
+- by using this we can set the time on which our jobs will run automatically.
+- So to do this goto the job which is ENV > configure > Build Triggers
+- Here select the option build periodically and it will give you one text box in which you can specify the cronjob expression for time
+- Lets say if you want to run the job at 1 PM every day then the expression will be 0 1 * * *
+
+![cronjob](https://github.com/007chiragshah/Jenkins/assets/131476637/7bcafc7e-cef6-49b9-a2ce-dfb0268e39b6)
+
+- When you use this expression it will give you the warning "Spread load evenly by using ‘H 1 * * *’ rather than ‘0 1 * * *’".
+- Here, H stands for Hash To allow periodically scheduled tasks to produce even load on the system, the symbol H (for “hash”) should be used wherever 
+  possible. For example, using 0 0 * * * for a dozen daily jobs will cause a large spike at midnight. In contrast, using H H * * * would still execute 
+  each job once a day, but not all at the same time, better using limited resources.
+- So if you are not running so  many jobs at a time then its fine to use  or else you can use the H.
+- In our example we will run the job every minute to check if job will runniing automatically after every minute or not.
+
+![cron_out](https://github.com/007chiragshah/Jenkins/assets/131476637/16cfecd1-4043-4d4b-9eb4-c467ab4ba193)
+
+- As seen our job is runs automatically as you can see in the image it is showing as 'Started by timer'
+
+***
+## Poll SCM
+- Poll SCM is used to trigger the job if any thing change commited in source code management which is git in our case.
+- So to do so select the job > cofiguration > build trigger > select the Poll SCM
+- HEre first mention the cron time after how much time it will going to check suppose we configured as * * * * * means it will check after 
+  every 1 min and if any new commit is done on mentioned repo the build will run otherwise not
+- So configured the cron for 1 minute and it will monitor very minute for the clone URL which is configured.
+- first time it will come but after then until we did not make any changes it will not get trigger.
+
+***
+##  Global Environment variable in Jenkins
+- Please refer to link - https://wiki.jenkins.io/display/JENKINS/Building+a+software+project
+- Here you will find all the environment Variable with its description and all these variables will be availabe for all the jobs we are 
+  running.
+
+![global_env](https://github.com/007chiragshah/Jenkins/assets/131476637/ac21661f-78e5-47fc-862f-8608b6f7d258)
+
+- So for example create a new job named ENV and do the build steps as below:
+- Here we have 3 global environment and now when we click on the build we can see the output as below
+
+![output](https://github.com/007chiragshah/Jenkins/assets/131476637/6659b1e4-6ca9-4e76-92ae-6992d9f1c4b7)
+
+***
+## Create your own custom globale env variable
+![global](https://github.com/007chiragshah/Jenkins/assets/131476637/742bbcb6-a25e-4e43-bf68-1a35aca5926d)
+
+- To create this go to the Manage Jenkins > Configure System > Global Properties
+- In this check mark the Environment Variables and then you can create the as many variable as you want by clicking on add.
+- We can use this as we have used the deault global variable in previous section.
+
+***
+## jenkins Parameterised
+### Add Parameter to Job
 - Now till now we are using variables in build step where we are passing the shell commands.
 - Now what if you want to use the set parameter from jenkins so we can use that parameters as variables while passing the shell commands.
 - For that follow the below steps:
@@ -173,8 +470,7 @@ Resolution:
 - You can change value  before click on the build or directly you can click on build if values are proper
 - Then check the console output and we will see the values are in the output which we have defined in the jenkins parameter.
 
-***
-## jenkins List Parameter with Script
+### List Parameter with Script
 ![choic](https://github.com/007chiragshah/Jenkins/assets/131476637/cc7cfcb4-5947-49cd-9f6b-5cd9acd8da9f)
 
 - It is the same procedure as mentioned above with only difference from selecting the parameter.
@@ -187,8 +483,7 @@ Resolution:
 - Here we can see there is a dropdown coming for the choice parameter so we can select the value accordingly before clicking on the build.
 - click on the build and check the output.
 
-***
-## Basic logic with boolean parameter
+###  Basic logic with boolean parameter
 ![boolean](https://github.com/007chiragshah/Jenkins/assets/131476637/e4581cc1-cb18-4ac2-98af-3d047005e3bd)
 
 - So now we will use the boolean parameter.
@@ -207,6 +502,67 @@ Resolution:
 - Keep note that all 3 positional parameters are jenkins paramete 1st is string, 2nd is choice, and 3rd is boolean
 - Now click on build with parameter and here you can make the change in value and for boolean we can mark and unmark the checkbox if we want.
 - So for checkbox we can try first with check and 2nd time with uncheck then check the output.
+
+***
+## Time Out
+- Now if we are running some jobs and we want to set that this job should be run till 5 min only if it takes more time than that then this job 
+  should get aborted.
+- Then to do so goto the Job > Configure > Build Environment > select option "Abort the build if it stuck"
+- Then configure the time, min 3 min > then select the action and click and save.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+***
+## Run the shell script from the jenkins
+- As in the container we cannot able to use the vi because jenkins container has downloaded the software which it is going to use so there is 
+  not software installed like vi, nettools etc.
+- So what we do it we will prepare one shell script on the docker host and then we will copy that script to container.
+- So prepare one shell script which print the "Hello, Chirag Shah"
+- In this we are going to use the positional arguments means the name we will give while running the script.
+- So once script is ready copy it to the container with command: 'docker copy script.sh jenkins:/tmp/script.sh
+- once it done login into the container and check that file is placed or not.
+- Now in jenkins again go into the my-first-job > Configure > build environment
+- Now in build steps write the command: /tmp/script.sh "chirag shah"
+- Click on save and then click on build now 
+- You can out script executed successfully it means it is taking the positional arguments which we are passing while running the script.
+
+***
+
+
 
 ***
 # Jenkins & Docker
@@ -556,115 +912,8 @@ ansible_connection = ssh  --This means we will do the connection via ssh
 - Same way you can update the access control part as you required.
 
 ***
-## Allow User to Sign up
-- Go to the manage jenkins > security > Authentication
-
-![allow_user](https://github.com/007chiragshah/Jenkins/assets/131476637/51510715-2602-44d8-90c5-89315a40e6dc)
-
-- Under jenkins Own user databases you will find an option as "Allow user to sign up" mark the check box and click on the save.
-- Then logout and login again, then you can see the option it will ask you sign in or create an account.
-- So once you create the account and login the account name is showing same as you mentioned and now you can create your jobs.
-- But there is one issue this user has the same all admin access which admin user have means this user can add or delete any job or can run   
-  any job means user able to do all the same things which admin user is doing.
-- So we need to take care while assigning this access.
-
-***
-## Install powerful security plugin
-- Install the plugin 'Role-based Authorization Strategy'.
-- Goto the Manage Jenkins > Security > authoruzation
-- In dropdown you will see the option 'Role-Based Stratagy'
-- Select that option and click on the save.
-
-***
-## Create User Manually in Jenkins DB
-![access_denied](https://github.com/007chiragshah/Jenkins/assets/131476637/9de9a601-3163-491c-8e6a-74e94bd626f5)
-
-- now create one user and try to to login with that user.
-- You will get an error while trying to login as "Access Denied, User is missing overall/read permission"
-- As we have seen earlier that when we creates one user and then successfully login to jenkins and able to do all the things which admin user 
-  can do but as of now we are getting an error, why?
-- It is because we have installed the plugin 'role-Based stratagy'
-- User cannot able to do anything by default until you explicitly assign any roles.
-***
-## Create Read Only role
-![manage_roles](https://github.com/007chiragshah/Jenkins/assets/131476637/897a30aa-6941-4c9d-a835-7e8095207b67)
-
-- Goto the Manage Jenkins > Manage and assign roles.
-- Here you can see the admin user has all the access.
-- Now give the name of role and click on the add role and select only read permission and then click on the save.
-- So now one read only role is created.
-
-***
-## Assign Role to user
-![assign_role](https://github.com/007chiragshah/Jenkins/assets/131476637/236fa623-e6e9-4091-b15a-4cecca684777)
-
-- Goto the Manage Jenkins > Manage and assign roles > Assign roles
-- Here add user name in User/group add and click on the add
-- Now login with that user and you can see the error has gone.
-- But that user is not able to see the any jobs that's because we have not assigned that to that user.
-
-![job_read](https://github.com/007chiragshah/Jenkins/assets/131476637/c0ce86df-0361-450e-9636-577423f11db8)
-
-- So go again to Manage Jenkins > Manage and assign roles > Manage roles
-- Here in that we have click read in overall, same we need to select under job
-- This will now shown in globale roles and for that user select the read-only role and click on the save.
-- Now refresh the page of that user and now jobs are coming for that user.
-- Now if user goes into any jobs he cannot do anything with the jobs as he has only read rights.
-
-***
-## Create Role to Execute jobs and assign it to user
-- Here goto Manage Jenkins > Manage and assign roles > Manage roles
-- Create new role as we did earlier and then in this role assign read in overall and from jobs assign build and read.
-- Click on add role and then in assign this role to user as we did earlier.
-- Now login with that user and go into any job which is created.
-- You can see now build parameter button is comming and if you build that job its also running successfully.
-
-***
-## How to restrict jobs to user using project roles
-- Now in project roles we can create the roles with patterns.
-- So to do this goto the Manage Jenkins > Manage and assign roles > Manage roles
-- Here create one role in global role which has only read rights for overall.
-
-![project_role](https://github.com/007chiragshah/Jenkins/assets/131476637/8c1ac514-b998-4929-ba24-710b17ef5c9a)
-
-- then in project roles need to create role so in role to add give role name and in pattern need to define pattern.
-- Lets say i want to give rights of all the job which starts with ansible so i will give the role name as Ansible and in pattern i will  
-  mention pattern as ansible-*, means all the jobs which will starts with ansible only these jobs user can see to whom we assign this role.
-- Then once role created select read  rights for the job and click on the save.
-
-![itemrole_assign](https://github.com/007chiragshah/Jenkins/assets/131476637/bdd1fafd-c8b6-4cf8-a0dc-f6a4af0fd3ed)
-
-- Now go into the assign roles and in that in global role assign new global role to the user and then below you can see there is named item 
-  role, in that create the user whom we want to give that ansible role lets say we will keep same user then assign the ansible role and click  
-  on the save.
-
-![ansible_job](https://github.com/007chiragshah/Jenkins/assets/131476637/48c7d635-a5f9-4279-9a0f-3ed8f7492611)
-
-- Now login with that user and as you can see that user is only able to see the jobs which are starting with the ansible.
-
-***
 # Jenkins Tips and Tricks
-##  Global Environment variable in Jenkins
-- Please refer to link - https://wiki.jenkins.io/display/JENKINS/Building+a+software+project
-- Here you will find all the environment Variable with its description and all these variables will be availabe for all the jobs we are 
-  running.
 
-![global_env](https://github.com/007chiragshah/Jenkins/assets/131476637/ac21661f-78e5-47fc-862f-8608b6f7d258)
-
-- So for example create a new job named ENV and do the build steps as below:
-- Here we have 3 global environment and now when we click on the build we can see the output as below
-
-![output](https://github.com/007chiragshah/Jenkins/assets/131476637/6659b1e4-6ca9-4e76-92ae-6992d9f1c4b7)
-
-***
-## Create your own custom globale env variable
-![global](https://github.com/007chiragshah/Jenkins/assets/131476637/742bbcb6-a25e-4e43-bf68-1a35aca5926d)
-
-- To create this go to the Manage Jenkins > Configure System > Global Properties
-- In this check mark the Environment Variables and then you can create the as many variable as you want by clicking on add.
-- We can use this as we have used the deault global variable in previous section.
-
-***
 ## Modify the Jenkins URL
 ![revers_proxy](https://github.com/007chiragshah/Jenkins/assets/131476637/3c051500-25b3-4557-9cb4-69b17764af2e)
 
@@ -674,55 +923,10 @@ ansible_connection = ssh  --This means we will do the connection via ssh
 - Now see in Manage Jenkins the error is gone.
 
 ***
-## Meet Jenkins cron - Learn how to execute job automatically
-- by using this we can set the time on which our jobs will run automatically.
-- So to do this goto the job which is ENV > configure > Build Triggers
-- Here select the option build periodically and it will give you one text box in which you can specify the cronjob expression for time
-- Lets say if you want to run the job at 1 PM every day then the expression will be 0 1 * * *
-
-![cronjob](https://github.com/007chiragshah/Jenkins/assets/131476637/7bcafc7e-cef6-49b9-a2ce-dfb0268e39b6)
-
-- When you use this expression it will give you the warning "Spread load evenly by using ‘H 1 * * *’ rather than ‘0 1 * * *’".
-- Here, H stands for Hash To allow periodically scheduled tasks to produce even load on the system, the symbol H (for “hash”) should be used wherever 
-  possible. For example, using 0 0 * * * for a dozen daily jobs will cause a large spike at midnight. In contrast, using H H * * * would still execute 
-  each job once a day, but not all at the same time, better using limited resources.
-- So if you are not running so  many jobs at a time then its fine to use  or else you can use the H.
-- In our example we will run the job every minute to check if job will runniing automatically after every minute or not.
-
-![cron_out](https://github.com/007chiragshah/Jenkins/assets/131476637/16cfecd1-4043-4d4b-9eb4-c467ab4ba193)
-
-- As seen our job is runs automatically as you can see in the image it is showing as 'Started by timer'
-
-***
 ## How to trigger jobs from external sources
 - For this we will create one user say name jenkins_jobs
 - Then create one role with read rights in overall and read and build rights from the job.
 - Now assign that rights to new created user so now this will have rights to trigger or run all the jobs.
-
-***
-## Tigger the jobs with shell script 
-### With No Parameters
-- To do this we need to use the crumb which is work as token means first we need to generate crumb (token) and then we will use that token to run the build.
-- so to generate the crumb use the below command:
-   - crumb=$(curl -u "jenkins:1234" -s 'http://jenkins.local:8080/crumbIssuer/api/xml?xpath=concat(//crumbRequestField,":",//crumb)')
-- Here,
-     - We use the curl command
-     - Then -u for user and we have given username and password
-     - -s is used for silent
-     - then we have used the jenkins url
-     - After URL is the endpoint of the crum which will remain constant 
-- then we need to use the below command to do the build for the job
-   - curl -u "jenkins:1234" -H "$crumb" -X POST http://jenkins.local:8080/job/ENV/build?delay=0sec
-- So the URL we will get by going to respective job > configure and then right click on the build and copy the link address.
-- Put this 2 commands in shell script and run the script and you can check if job is build or not.
-
-### With Paramter
-- So in with parameter the crum url will remain the same.
-- In other URL copy the link as said above but there we need to make some changes 
-   - curl -u "jenkins:1234" -H "$crumb" -X POST http://jenkins.local:8080/job/ENV/buildWithParameters?MySQL_HOST=db_host&MySQL_USER=root&MySQL_PASS=1234
-- Here changes are,
-            1. use buildWithParameter? instead of build?
-            2. then after ? pass the variable and its value. you can pass multiple variables with & seperated like var1=val1&var2=val2&var3=val3
 
 ***
 ## Troubleshooting: Githooks throwing 403 forbidden errors?
@@ -803,17 +1007,7 @@ Resolution:
   installed plugin.
 
 ***
-## How to clone Git repository from Jenkins
-- create one new job say maven-job
-- Search for the simple maven app on google and you will get the link for git - https://github.com/jenkins-docs/simple-java-maven-app
-- We will clone that git to our jenkins
-- So open that URL and copy the clone url
-- In jenkins goto the job > configure > general > Source code management > select the git > past the clone url > save
-- Now click on the build and check the console output you can see it succeed.
-- Now it is succeed but where to find the cloned files of maven app
-- So remember one thing that jenkins will store all the jobs and its activities to /var/jenkins_hone/workspace/
-- So goto tha path on the console and go into your job folder and run command 'ls -la' it will list all the files and match those files with the files on 
-  github of maven sample app. 
+
 
 ***
 ## How to build JAR using maven
@@ -882,4 +1076,7 @@ Resolution:
 - And assign the user and also assign the manage role to that user.
 
 ***
-## 
+
+
+***
+
