@@ -704,6 +704,50 @@ Resolution:
 - Now we can also configure the poll SCM in project one so it will get trigger if any new commits comes to git code
 
 
+***
+## Jenkins Master-Slave
+- We have seen one scenario that we can run the multiple jobs parallel.
+- Now in industry there are around 40-50 project are on jenkins and might be possible there are multiple build are running at a time.
+- so if the CPU has not capacity to run this much of load then your machine may get chock
+- So to resolve this issue /jenkins master and slave comes into the picture.
+
+### Jenkins Master 
+- The work of jenkins Master is to assign the task to Jenkins Worker, Master will decides which job will runs on which master.
+- It continuously checks the status of the Jenkins-Worker if it is stable or not, it is able to take my task or not.
+- It is not like that if there is Jenkins slaves are there Master will not run any build, we also can run the build on the Master.
+- Once build are run on slave it will take output from the Jenkis slave and will display it on Jenkins Master it self.
+
+### Jenkins Slave
+- The work of Jenkins slave is to take the tasks from the Jenkis Master and will execute the job accordingly.
+- It will installed on different Os.
+
+### Configure the Jenkis Slave
+- Goto Manage Jenkins > Node & Clouds > Add Node > Give name of node > click on add for permanent
+- Now need to configure the node
+  - Number of Executor
+  - Remote Root Directory -- Note that this directory should be created on the server 
+  - Give Label Name
+  - Select the option USe this node as much as possible
+  - In launch method select option Lauch via ssh
+  - Configure the credentials
+  - Select the option Keep the node as much as online in availability option
+  - Click on the save
+- Once configuration saved, Install the java on that server and create directory /var/jenkins
+- Then click on the Launch Agent 
+
+### Assign Job to Jenkins Slave
+- As now we have configured the linux slave machine.
+- So what happening is whenever we run the multiple jobs at a time then it will randomly runs on the slave and master machine.
+- Now what we want to achive is that we have one perticular job that should only run on the slave machine.
+- This thing we can achieve with the label which we have set while configuring the linux slave, which is 'linux' in our case.
+- So go to that job which we want to run on the linux slave  > configuration > general > select option restrict job to run perticular machine
+- Then give the label name of slave machine > apply and Save
+- Now if we run the other jobs and if it is running on slave and then we run the job which we want run on the slave machine then it will go in pending 
+  even though master is free because of the configuration.
+
+
+***
+
 
 
 
@@ -1254,4 +1298,80 @@ Resolution:
 - And assign the user and also assign the manage role to that user.
 
 ***
+## Create first jenkins file - pipeline as a code
+###  Why we need pipeline as a code ?
+- So there are few reasons we need pipeline as a code which are as :
+  1. To create one pipeline in jenkins we need to create many jobs and also need o manage it.
+  2. Once pipeline created and if after sometime if jenkins get crashed we need to build whole pipeline again.
+  3. Continuously monitor the jobs and if any misconfig happens job may get failed.
+- So because of these main reason we prefer the pipeline as a code.
+
+### How to create pipeline code?
+- Create one job and this time while creating the job choose the pipeline method.
+- Then go into the job > configure > pipeline
+- Select the Definition as pipeline script > select Hello World
+
+![pipeline_code](https://github.com/007chiragshah/Jenkins/assets/131476637/a5c1ede5-ef32-4be1-8b55-9b35480074fa)
+
+- So you can see it is simple script starts with pipeline and select agent any
+- Here the stages are same as we creating the jobs and inside it we are mentioning the steps.
+- Now click on the apply and save.
+- Now when you click on the build now.
+
+![stage_view](https://github.com/007chiragshah/Jenkins/assets/131476637/d6b8fd8d-deab-4440-b063-c11208f861fe)
+
+- when build is done you can see we can see the stage view like this.
+
+![multi_stage](https://github.com/007chiragshah/Jenkins/assets/131476637/734f1806-a8e2-4071-aef4-2779d62e1644)
+
+- We can simply define the multiple stages for Testing, Deploy-test and deplot-prod and then build the job.
+
+![multi_stage_view](https://github.com/007chiragshah/Jenkins/assets/131476637/00c13702-6831-4707-9090-0e643bb552c4)
+
+- And the result of this multi-stage pipeline will be view like this.
+
+### How to run command?
+- So in this when we want to run the command we can pass it as 'sh command' in the steps section.
+- We can pass the multiple commands as by mentioning sh every time before each commands or else we can do as sh ''' commands.. '''
+- click on apply and saave
+- build the job
+
+### Environment Variable
+- We can use the default global environment variable by defining in the command as below
+-    sh 'echo build number is "${BUILD_ID}"'
+- we can define mutiple valriables too in same command.
+- Now how to define user define global variable ?
+![user_def_glob_var](https://github.com/007chiragshah/Jenkins/assets/131476637/02ca92a1-c140-4b67-8193-d6fa2fb9f83f)
+
+- So as you can see in the snap  we can declare the user define global environment variable at pipeline level as showing in the image.
+- Now what if we want to declare the variable which can be use at stage level only means no other stage can use that variable say like local variable
+![user_def_stage_levl_var](https://github.com/007chiragshah/Jenkins/assets/131476637/21aac33e-3122-4e4b-9a56-fcab5075a2dc)
+
+- So to do this we need to declare the environment variable at stage level as shown in the image, this will only be used within the stage it declared.
+
+### Parameters
+- Now how we can use the parameters with pipeline as code.
+
+![parameter](https://github.com/007chiragshah/Jenkins/assets/131476637/33897c8a-bb97-421d-b2b6-c929617e9039)
+
+- So we can define the parameterised variable in pipeline as we have defined the environmental variables.
+- We can define as many as we want as shown in the image.
+
+### Input from the user
+- As for Continuous delivery we need user input to run build on the deployment job
+- So That also we can achieve with this but remember this only can define at the stage level.
+
+![input](https://github.com/007chiragshah/Jenkins/assets/131476637/0b0c5f89-01f2-4f21-8667-edc9d46e4444)
+
+- So if we need to user input for prod then we need to define that input before that deployment stage.
+- So as you can see in the image we have define one stage to take confirmation from the user and if user click on yes, we should then only prod build get 
+  deploy.
+
+### Post action
+- This will use when we want to perform any action after all build done.
+- Lets say we want print mesaage if any build fail, success or if build failed or success we want to pront message so in such cases we can use the post 
+  action.
+- Here we can use the functions such as always, unstable, success, failure, and changed. 
+- So the syntax to use that is as: 
+![post](https://github.com/007chiragshah/Jenkins/assets/131476637/adc67fd6-2bbd-4df3-882d-e7605cfb27aa)
 
