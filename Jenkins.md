@@ -581,298 +581,6 @@ Resolution:
   the pending state until parent job building is done and same is true for the child job.
 
 ***
-
-
-***
-## Create first jenkins pipeline
-- There are 3 methods for pipe lining, so we start with the basic one which is build pipeline.
-- Install the plugin named build pipe-line
-- Then create 2 jobs which will be our 2 dummy project say one is project-test-build and other is project-test-deploy
-- Now we will configured that project test deploy will automatically run once project test build is completed and its stable
-- then we configure the view to see build in pipeline by going to dashboard > view > select view build pipeline
-- first give the  view name lets say project 1.
-- our view will be in parent/child format as you can see we need to select the option for upstream/downstream project
-- Select the pipeline flow in that we will select the initial job which will be project-test-build as we have configured it as parent job and once it 
-  done child job will start building, 
-- Then click on apply and save
-
-![pipeline_view](https://github.com/007chiragshah/Jenkins/assets/131476637/8a7e8d10-f07b-44b8-b718-201ac0ebe3bc)
-
-- so once view configured we can see our pipeline as shown in the image.
-- Now click on the run and as job build is getting completed the color of project will be turned out as green.
-
-![pipeline_completed](https://github.com/007chiragshah/Jenkins/assets/131476637/13b08b8e-fea4-4927-adad-91e017987b2d)
-
-- So this way we have configured the simple basic pipeline.
-
-***
-## Continuous Delivery/ Continuous Deployment
-### Continuous Deployment
-- In this pipeline we do not need to give manually approval while the time of deploying the code on production environment, in this code will be deployed 
-  on production environment automatically if the build is tested successfully.
-- So for this create 3 projects: 1. Project-build-test, 2. project-build-deploy, and 3. project-build-prod
-- So in first project will configured post build > select the option "build other project" and in that we will select project-build-deploy
-- So it if our project-build-test job successfully only then project-build-deploy will run automatically
-- Same configuration will do in project-build-deploy and in that we will select the project project-build-prod
-- so first build done successfully then our build will run on the prod.
-- This way we will achieve the continuous deployment.
-
-### Continuous Delivery
-![c_delivery](https://github.com/007chiragshah/Jenkins/assets/131476637/78ee6c72-5cba-4818-9aae-d9f43370dbd5)
-
-- In this pipeline build will run automatically and deployed on test environment but at the time of deploy build on prod we need to give the manual 
-  approval even though out build run successfully on test environment.
-- So in this we will use the 3 same project but only difference is in project-build-deploy in post build step we will select the option "build other 
-  project (manual steps).
-- So the first two project which will run on test will automatically but the project project-build-prod will not run automatically even though first two 
-  build successfully, as it is waiting for the manual approval.
-- So as you can see in the image it will not run and we need to click on the trigger which shown at bottom right side of that KPI card and once we click 
-  on the trigger this job will run.
-
-### Parallel jobs in jenkins pipeline
-- So now what if we want once our job 1 which is project-build-test is done then our 2 jobes one which is already there project-build-deploy and other 
-  which is project-build-code-test run parallel.
-- So to do so we will create new job say project-build-code-tes.
-- Then in project-build-test > post build steps, we have mentioned one job which is project-build-deploy so at same place we will mention our new job 
-  which we want to run parellel to this which is project-build-code-test by comma seperated.
-- Then go into the pipeline and run the pipeline.
-
-***
-## DEploy WAR to tomcat server (Manual Steps)
-- So here we will plane first how we will create the pipeline
-   - Unit Test (mvn test) --> Build (mvn install) --> deploy on test server --> deploy on prod server
-- Once unit test and build will completed it will generate the war file, which we will use to deploy on test and prod server.
-- So perform below steps for manual debug:
-  1. Clone your project from git to local system with git clone command
-  2. Test the code with maven command which is the tool for java, if it is not installed on your system install this with 'sudo apt-get install maven'
-  3. Once MAven is installed, run the test with command 'mvn test' but make sure you running this command from the directory where pom.xml file is 
-     present, as it will run all the test cases mentioned in the pod.xml.
-  4. Once testing is done it will create the target folder
-  5. Now run the 'mvn install' command which will generate the war file of your project under the target folder
-  6. copy that war file to /tmp folder
-  7. Now we want to deploy this war file to tomcat server
-  8. so as of now install the tomacat server on local machine with the help of the command: 'sudo apt-get install tomcat9'
-  9. Once its installed verify it by running the your_system_ip:8080 on browser as tomcat by default runs on the port 8080
- 10. We have 2 ways to deploy war file on the tomcat server: 1. with CLI, and 2. through UI
-     1. With CLI:
-        - Now goto the path /var/lib/tomcat9/webapps --This path might be different on the different OS, this is for ubuntu
-        - Now copy the war file from /tmp/ to here with name app.war
-        - once it copied you can see the folder with the same name 'app' got created.
-        - Now if you access the URL 'your_system_ip:8080/app' you can able to see the output of the war file
-        - And once you remove the war file then the folder with name app will also get removed.
-     
-     2. With UI:
-         - As we have verify tomcat on browser on that it will show you to install the tomcat9-admin so install it on local system
-         - On same page there is a link for the web application so click on that and it will ask you for the username and password.
-         - but we don't know the username and password so enter any randome username and password it will throw the error
-    
-           ![tomcat_browser](https://github.com/007chiragshah/Jenkins/assets/131476637/c21050bb-73a3-4e3f-bc4b-eafcf132ce0d)
-
-         - On that error page it will ask you add these 2 lines into config page which is at /etc/tomcat9/tomcat-user.xml
-         - Enter those 2 lines in this at the bottom and update the username and password
-         - Restart the tomcat9 service to take in effect of the change
-         - Reload that webapp page and it will again ask you for the username and password and provide the same and click on the sign in
-         - Once you login it will show you once web page and in that in war section you can simply upload the war file and click on the deploy
-         - Once it installed then there is one path will be added with app name at starting of the page
-         - When you click on that path it will give you the output of the war file
-         - In backend it is doing the same thing which we have done with CLI
-
-***
-## Deploy War to Tomcat Automation
-- First install the 3 plugins which we will use 1. build pipeline, 2. Maven Integration, and 3. deploy to container
-- Create 4 project named: 
-      - 1. HelloWorld-Test (maven project), 2. HelloWorld-Build (maven project), 3. HelloWorld-Deploy-Test, and 4. HelloWorld-Deploy-Prod
-- Set the pipeline accordingly
-- Now we need to configure the maven tools from manage jenkins > tools > select the maven option
-- Once it done in 1st project clone the git url which we have used and also configure the maven command test
-- In 2nd project do the same configuration but replace test command with install 
-- Now in vM configure 2 servers one for test and other is prod and in both the server install tomcat9 and do the configuration as we have done while UI 
-  in previous task (install tomcat9-admin, update username and password).
-- verify the same by login into the ui from browser with username and password
-- Now run the project pipeline and check the output
-- In second project we will get the war file so now we will archieve this war file with artifact archive option
-- Go to the second project build > configure and select the option archive artifacts and in that mention the path as **/*.war
-- Now run the project again and now in build project console output you can see that our war file is archived
-- Now we need to copy that war file to our test and prod environment so to do that we need to install one plugin name 'Copy archiract'
-- Once it's installed go again to build job (2nd) > configure > general > select the option copy archive artifact
-- In that mention which project can copy the archive, in our case we will mention "HelloWorkd-*" as our all the project starts with HelloWorld
-- now in project 3 do the same configuration copy archive from and mentione the project name
-- Now to copy the war files to container need to install one more plugin to copy file to container
-- Once plugin install go to the project 3 and in post build action > the copy container with war file path **/*.war, in container path mention the path 
-  which is /app, select tomcat9 from add server, provide credentials and URL of our test server which we installed on VM and 
-- Same do the configuration for prod server in project 4
-- Now we can also configure the poll SCM in project one so it will get trigger if any new commits comes to git code
-
-
-***
-## Jenkins Master-Slave
-- We have seen one scenario that we can run the multiple jobs parallel.
-- Now in industry there are around 40-50 project are on jenkins and might be possible there are multiple build are running at a time.
-- so if the CPU has not capacity to run this much of load then your machine may get chock
-- So to resolve this issue /jenkins master and slave comes into the picture.
-
-### Jenkins Master 
-- The work of jenkins Master is to assign the task to Jenkins Worker, Master will decides which job will runs on which master.
-- It continuously checks the status of the Jenkins-Worker if it is stable or not, it is able to take my task or not.
-- It is not like that if there is Jenkins slaves are there Master will not run any build, we also can run the build on the Master.
-- Once build are run on slave it will take output from the Jenkis slave and will display it on Jenkins Master it self.
-
-### Jenkins Slave
-- The work of Jenkins slave is to take the tasks from the Jenkis Master and will execute the job accordingly.
-- It will installed on different Os.
-
-### Configure the Jenkis Slave
-- Goto Manage Jenkins > Node & Clouds > Add Node > Give name of node > click on add for permanent
-- Now need to configure the node
-  - Number of Executor
-  - Remote Root Directory -- Note that this directory should be created on the server 
-  - Give Label Name
-  - Select the option USe this node as much as possible
-  - In launch method select option Lauch via ssh
-  - Configure the credentials
-  - Select the option Keep the node as much as online in availability option
-  - Click on the save
-- Once configuration saved, Install the java on that server and create directory /var/jenkins
-- Then click on the Launch Agent 
-
-### Assign Job to Jenkins Slave
-- As now we have configured the linux slave machine.
-- So what happening is whenever we run the multiple jobs at a time then it will randomly runs on the slave and master machine.
-- Now what we want to achive is that we have one perticular job that should only run on the slave machine.
-- This thing we can achieve with the label which we have set while configuring the linux slave, which is 'linux' in our case.
-- So go to that job which we want to run on the linux slave  > configuration > general > select option restrict job to run perticular machine
-- Then give the label name of slave machine > apply and Save
-- Now if we run the other jobs and if it is running on slave and then we run the job which we want run on the slave machine then it will go in 
-  pending even though master is free because of the configuration.
-
-***
-## Create first jenkins file - pipeline as a code
-###  Why we need pipeline as a code ?
-- So there are few reasons we need pipeline as a code which are as :
-  1. To create one pipeline in jenkins we need to create many jobs and also need o manage it.
-  2. Once pipeline created and if after sometime if jenkins get crashed we need to build whole pipeline again.
-  3. Continuously monitor the jobs and if any misconfig happens job may get failed.
-- So because of these main reason we prefer the pipeline as a code.
-
-### How to create pipeline code?
-- Create one job and this time while creating the job choose the pipeline method.
-- Then go into the job > configure > pipeline
-- Select the Definition as pipeline script > select Hello World
-
-![pipeline_code](https://github.com/007chiragshah/Jenkins/assets/131476637/a5c1ede5-ef32-4be1-8b55-9b35480074fa)
-
-- So you can see it is simple script starts with pipeline and select agent any
-- Here the stages are same as we creating the jobs and inside it we are mentioning the steps.
-- Now click on the apply and save.
-- Now when you click on the build now.
-
-![stage_view](https://github.com/007chiragshah/Jenkins/assets/131476637/d6b8fd8d-deab-4440-b063-c11208f861fe)
-
-- when build is done you can see we can see the stage view like this.
-
-![multi_stage](https://github.com/007chiragshah/Jenkins/assets/131476637/734f1806-a8e2-4071-aef4-2779d62e1644)
-
-- We can simply define the multiple stages for Testing, Deploy-test and deplot-prod and then build the job.
-
-![multi_stage_view](https://github.com/007chiragshah/Jenkins/assets/131476637/00c13702-6831-4707-9090-0e643bb552c4)
-
-- And the result of this multi-stage pipeline will be view like this.
-
-### How to run command?
-- So in this when we want to run the command we can pass it as 'sh command' in the steps section.
-- We can pass the multiple commands as by mentioning sh every time before each commands or else we can do as sh ''' commands.. '''
-- click on apply and saave
-- build the job
-
-### Environment Variable
-- We can use the default global environment variable by defining in the command as below
--    sh 'echo build number is "${BUILD_ID}"'
-- we can define mutiple valriables too in same command.
-- Now how to define user define global variable ?
-![user_def_glob_var](https://github.com/007chiragshah/Jenkins/assets/131476637/02ca92a1-c140-4b67-8193-d6fa2fb9f83f)
-
-- So as you can see in the snap  we can declare the user define global environment variable at pipeline level as showing in the image.
-- Now what if we want to declare the variable which can be use at stage level only means no other stage can use that variable say like local variable
-![user_def_stage_levl_var](https://github.com/007chiragshah/Jenkins/assets/131476637/21aac33e-3122-4e4b-9a56-fcab5075a2dc)
-
-- So to do this we need to declare the environment variable at stage level as shown in the image, this will only be used within the stage it declared.
-
-### Parameters
-- Now how we can use the parameters with pipeline as code.
-
-![parameter](https://github.com/007chiragshah/Jenkins/assets/131476637/33897c8a-bb97-421d-b2b6-c929617e9039)
-
-- So we can define the parameterised variable in pipeline as we have defined the environmental variables.
-- We can define as many as we want as shown in the image.
-
-### Input from the user
-- As for Continuous delivery we need user input to run build on the deployment job
-- So That also we can achieve with this but remember this only can define at the stage level.
-
-![input](https://github.com/007chiragshah/Jenkins/assets/131476637/0b0c5f89-01f2-4f21-8667-edc9d46e4444)
-
-- So if we need to user input for prod then we need to define that input before that deployment stage.
-- So as you can see in the image we have define one stage to take confirmation from the user and if user click on yes, we should then only prod build get 
-  deploy.
-
-### Post action
-- This will use when we want to perform any action after all build done.
-- Lets say we want print mesaage if any build fail, success or if build failed or success we want to pront message so in such cases we can use 
-  the post action. We can use the post syntax at stage level or pipeline level.
-- Here we can use the functions such as always, unstable, success, failure, and changed. 
-- So the syntax to use that is as: 
-![post](https://github.com/007chiragshah/Jenkins/assets/131476637/adc67fd6-2bbd-4df3-882d-e7605cfb27aa)
-
-***
-## Pipeline as code - Short Trick
-### Store Jenkins code on github and integrate
-- So as we have discussed that we can store the code on git and from that we can fetch the code run the pipeline.
-- So to do this create one new job 
-- Go into job > configuration > pipeline > in definition select "Pipline script from SCM"
-- Now in SCM select the Git > provide the repo URL > name the branch according to git repo main or master > provide the script path
-- Then click on apply and save
-- As you know we have mentioned the parameters and variables in our code but first when we build it shows only build option instead of build 
-  with parameter as it does not know about the code.
-- So first time when we build it will run the build with the default values which we have set 
-- And now when you refresh the page and we can see now we have option build with parameter and now we can change the values.
-
-### Wrire code in VS code -- Easy Way
-- Now if we donot know how to build pipeline code structure do not worry
-- Install Visual Studio code > in extension install Jenkinsfile extensiton > create new file as 'Jenkinsfile' > save file with no extesion
-- So you can see as file save we have jenkins logo with our file name in VS code
-- Now in that file just write the pipe and click enter you will have basic body structure of the code.
-
-### User pipeline syntax from jenkins
-- As we have body structure but we don't know the syntax then do not worry
-- Create one job with pipeline > configure > at last you will see one link 'Pipeline Syntax' > click on that
-- You will have another window open > go into that window > snippet generator
-- In Steps select the option for which you want the script syntax for example i need syntax for write a command 
-- So select option 'sh: shell script' > you will have one text box provide commands you want to execute > click on generate pipeline script
-- Copy the output and past it in the steps of the code.
-- No in this we can not see the options for the variable, parameters, global variables
-- So for this we need to select options 'Declarative Derective Generator' which below the snippet generator
-- Here you will find all that options.
-
-
-
-
-
-
-
-
-
- 
-
-
-
-
-
-
-
-
-
-
-***
 ## Run the shell script from the jenkins
 - As in the container we cannot able to use the vi because jenkins container has downloaded the software which it is going to use so there is 
   not software installed like vi, nettools etc.
@@ -885,10 +593,6 @@ Resolution:
 - Now in build steps write the command: /tmp/script.sh "chirag shah"
 - Click on save and then click on build now 
 - You can out script executed successfully it means it is taking the positional arguments which we are passing while running the script.
-
-***
-
-
 
 ***
 # Jenkins & Docker
@@ -1198,34 +902,230 @@ ansible_connection = ssh  --This means we will do the connection via ssh
 - We will get the colorful output
 
 ***
-## Jenkins + Ansible + PHP + HTML CSS + MySQL + Shell script
-- create one database in database container and table.
 
-![db](https://github.com/007chiragshah/Jenkins/assets/131476637/6d6bd93a-12c2-4984-8105-85623a68f264)
 
-- Then create one shell script as shown in the image for inserting the records into database.
-- Also get one people.txt files with 50 names with age and then move both txt file and script to the db container
-- Then run the script and then check into the database that records are inserted correctly.
-- Login into mysql and check the table data, all the names where updated in the db
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 ***
-## Docker Nginx Web Server + PHP
-- Create one image file which installed nginx over phpfpm.
-- Once it installed then update the docker-compose file to add the web application from this new created image.
+## Create first jenkins pipeline
+- There are 3 methods for pipe lining, so we start with the basic one which is build pipeline.
+- Install the plugin named build pipe-line
+- Then create 2 jobs which will be our 2 dummy project say one is project-test-build and other is project-test-deploy
+- Now we will configured that project test deploy will automatically run once project test build is completed and its stable
+- then we configure the view to see build in pipeline by going to dashboard > view > select view build pipeline
+- first give the  view name lets say project 1.
+- our view will be in parent/child format as you can see we need to select the option for upstream/downstream project
+- Select the pipeline flow in that we will select the initial job which will be project-test-build as we have configured it as parent job and once it 
+  done child job will start building, 
+- Then click on apply and save
 
-![php_nginx](https://github.com/007chiragshah/Jenkins/assets/131476637/bc0ac04c-89c9-4045-920e-059fb75b39d8)
+![pipeline_view](https://github.com/007chiragshah/Jenkins/assets/131476637/8a7e8d10-f07b-44b8-b718-201ac0ebe3bc)
 
-- Once it done then run the 'docker-compose up -d' command to bring container up.
+- so once view configured we can see our pipeline as shown in the image.
+- Now click on the run and as job build is getting completed the color of project will be turned out as green.
 
-![index_php](https://github.com/007chiragshah/Jenkins/assets/131476637/ad018ff9-30a0-4dae-a8e2-2b7283399a79)
+![pipeline_completed](https://github.com/007chiragshah/Jenkins/assets/131476637/13b08b8e-fea4-4927-adad-91e017987b2d)
 
-- Once it up then login into this container and prepare one index.php file at /var/www/html/
+- So this way we have configured the simple basic pipeline.
 
-![jenkins_php](https://github.com/007chiragshah/Jenkins/assets/131476637/04f38bd4-8e1e-45eb-9f9a-71e0ae7dda88)
+***
+## Continuous Delivery/ Continuous Deployment
+### Continuous Deployment
+- In this pipeline we do not need to give manually approval while the time of deploying the code on production environment, in this code will be deployed 
+  on production environment automatically if the build is tested successfully.
+- So for this create 3 projects: 1. Project-build-test, 2. project-build-deploy, and 3. project-build-prod
+- So in first project will configured post build > select the option "build other project" and in that we will select project-build-deploy
+- So it if our project-build-test job successfully only then project-build-deploy will run automatically
+- Same configuration will do in project-build-deploy and in that we will select the project project-build-prod
+- so first build done successfully then our build will run on the prod.
+- This way we will achieve the continuous deployment.
 
-- Then on browser run 'jenkins.local:80' it will load the php page.
+### Continuous Delivery
+![c_delivery](https://github.com/007chiragshah/Jenkins/assets/131476637/78ee6c72-5cba-4818-9aae-d9f43370dbd5)
 
-**Leaving this topic is highly based on the PHP**
+- In this pipeline build will run automatically and deployed on test environment but at the time of deploy build on prod we need to give the manual 
+  approval even though out build run successfully on test environment.
+- So in this we will use the 3 same project but only difference is in project-build-deploy in post build step we will select the option "build other 
+  project (manual steps).
+- So the first two project which will run on test will automatically but the project project-build-prod will not run automatically even though first two 
+  build successfully, as it is waiting for the manual approval.
+- So as you can see in the image it will not run and we need to click on the trigger which shown at bottom right side of that KPI card and once we click 
+  on the trigger this job will run.
+
+### Parallel jobs in jenkins pipeline
+- So now what if we want once our job 1 which is project-build-test is done then our 2 jobes one which is already there project-build-deploy and other 
+  which is project-build-code-test run parallel.
+- So to do so we will create new job say project-build-code-tes.
+- Then in project-build-test > post build steps, we have mentioned one job which is project-build-deploy so at same place we will mention our new job 
+  which we want to run parellel to this which is project-build-code-test by comma seperated.
+- Then go into the pipeline and run the pipeline.
+
+***
+## DEploy WAR to tomcat server (Manual Steps)
+- So here we will plane first how we will create the pipeline
+   - Unit Test (mvn test) --> Build (mvn install) --> deploy on test server --> deploy on prod server
+- Once unit test and build will completed it will generate the war file, which we will use to deploy on test and prod server.
+- So perform below steps for manual debug:
+  1. Clone your project from git to local system with git clone command
+  2. Test the code with maven command which is the tool for java, if it is not installed on your system install this with 'sudo apt-get install maven'
+  3. Once MAven is installed, run the test with command 'mvn test' but make sure you running this command from the directory where pom.xml file is 
+     present, as it will run all the test cases mentioned in the pod.xml.
+  4. Once testing is done it will create the target folder
+  5. Now run the 'mvn install' command which will generate the war file of your project under the target folder
+  6. copy that war file to /tmp folder
+  7. Now we want to deploy this war file to tomcat server
+  8. so as of now install the tomacat server on local machine with the help of the command: 'sudo apt-get install tomcat9'
+  9. Once its installed verify it by running the your_system_ip:8080 on browser as tomcat by default runs on the port 8080
+ 10. We have 2 ways to deploy war file on the tomcat server: 1. with CLI, and 2. through UI
+     1. With CLI:
+        - Now goto the path /var/lib/tomcat9/webapps --This path might be different on the different OS, this is for ubuntu
+        - Now copy the war file from /tmp/ to here with name app.war
+        - once it copied you can see the folder with the same name 'app' got created.
+        - Now if you access the URL 'your_system_ip:8080/app' you can able to see the output of the war file
+        - And once you remove the war file then the folder with name app will also get removed.
+     
+     2. With UI:
+         - As we have verify tomcat on browser on that it will show you to install the tomcat9-admin so install it on local system
+         - On same page there is a link for the web application so click on that and it will ask you for the username and password.
+         - but we don't know the username and password so enter any randome username and password it will throw the error
+    
+           ![tomcat_browser](https://github.com/007chiragshah/Jenkins/assets/131476637/c21050bb-73a3-4e3f-bc4b-eafcf132ce0d)
+
+         - On that error page it will ask you add these 2 lines into config page which is at /etc/tomcat9/tomcat-user.xml
+         - Enter those 2 lines in this at the bottom and update the username and password
+         - Restart the tomcat9 service to take in effect of the change
+         - Reload that webapp page and it will again ask you for the username and password and provide the same and click on the sign in
+         - Once you login it will show you once web page and in that in war section you can simply upload the war file and click on the deploy
+         - Once it installed then there is one path will be added with app name at starting of the page
+         - When you click on that path it will give you the output of the war file
+         - In backend it is doing the same thing which we have done with CLI
+
+***
+## Deploy War to Tomcat Automation
+- First install the 3 plugins which we will use 1. build pipeline, 2. Maven Integration, and 3. deploy to container
+- Create 4 project named: 
+      - 1. HelloWorld-Test (maven project), 2. HelloWorld-Build (maven project), 3. HelloWorld-Deploy-Test, and 4. HelloWorld-Deploy-Prod
+- Set the pipeline accordingly
+- Now we need to configure the maven tools from manage jenkins > tools > select the maven option
+- Once it done in 1st project clone the git url which we have used and also configure the maven command test
+- In 2nd project do the same configuration but replace test command with install 
+- Now in vM configure 2 servers one for test and other is prod and in both the server install tomcat9 and do the configuration as we have done while UI 
+  in previous task (install tomcat9-admin, update username and password).
+- verify the same by login into the ui from browser with username and password
+- Now run the project pipeline and check the output
+- In second project we will get the war file so now we will archieve this war file with artifact archive option
+- Go to the second project build > configure and select the option archive artifacts and in that mention the path as **/*.war
+- Now run the project again and now in build project console output you can see that our war file is archived
+- Now we need to copy that war file to our test and prod environment so to do that we need to install one plugin name 'Copy archiract'
+- Once it's installed go again to build job (2nd) > configure > general > select the option copy archive artifact
+- In that mention which project can copy the archive, in our case we will mention "HelloWorkd-*" as our all the project starts with HelloWorld
+- now in project 3 do the same configuration copy archive from and mentione the project name
+- Now to copy the war files to container need to install one more plugin to copy file to container
+- Once plugin install go to the project 3 and in post build action > the copy container with war file path **/*.war, in container path mention the path 
+  which is /app, select tomcat9 from add server, provide credentials and URL of our test server which we installed on VM and 
+- Same do the configuration for prod server in project 4
+- Now we can also configure the poll SCM in project one so it will get trigger if any new commits comes to git code
+
+
+***
+## Jenkins Master-Slave
+- We have seen one scenario that we can run the multiple jobs parallel.
+- Now in industry there are around 40-50 project are on jenkins and might be possible there are multiple build are running at a time.
+- so if the CPU has not capacity to run this much of load then your machine may get chock
+- So to resolve this issue /jenkins master and slave comes into the picture.
+
+### Jenkins Master 
+- The work of jenkins Master is to assign the task to Jenkins Worker, Master will decides which job will runs on which master.
+- It continuously checks the status of the Jenkins-Worker if it is stable or not, it is able to take my task or not.
+- It is not like that if there is Jenkins slaves are there Master will not run any build, we also can run the build on the Master.
+- Once build are run on slave it will take output from the Jenkis slave and will display it on Jenkins Master it self.
+
+### Jenkins Slave
+- The work of Jenkins slave is to take the tasks from the Jenkis Master and will execute the job accordingly.
+- It will installed on different Os.
+
+### Configure the Jenkis Slave
+- Goto Manage Jenkins > Node & Clouds > Add Node > Give name of node > click on add for permanent
+- Now need to configure the node
+  - Number of Executor
+  - Remote Root Directory -- Note that this directory should be created on the server 
+  - Give Label Name
+  - Select the option USe this node as much as possible
+  - In launch method select option Lauch via ssh
+  - Configure the credentials
+  - Select the option Keep the node as much as online in availability option
+  - Click on the save
+- Once configuration saved, Install the java on that server and create directory /var/jenkins
+- Then click on the Launch Agent 
+
+### Assign Job to Jenkins Slave
+- As now we have configured the linux slave machine.
+- So what happening is whenever we run the multiple jobs at a time then it will randomly runs on the slave and master machine.
+- Now what we want to achive is that we have one perticular job that should only run on the slave machine.
+- This thing we can achieve with the label which we have set while configuring the linux slave, which is 'linux' in our case.
+- So go to that job which we want to run on the linux slave  > configuration > general > select option restrict job to run perticular machine
+- Then give the label name of slave machine > apply and Save
+- Now if we run the other jobs and if it is running on slave and then we run the job which we want run on the slave machine then it will go in 
+  pending even though master is free because of the configuration.
 
 ***
 # Jenkins Security
@@ -1402,3 +1302,159 @@ Resolution:
 - And assign the user and also assign the manage role to that user.
 
 ***
+## Jenkins + Ansible + PHP + HTML CSS + MySQL + Shell script
+- create one database in database container and table.
+
+![db](https://github.com/007chiragshah/Jenkins/assets/131476637/6d6bd93a-12c2-4984-8105-85623a68f264)
+
+- Then create one shell script as shown in the image for inserting the records into database.
+- Also get one people.txt files with 50 names with age and then move both txt file and script to the db container
+- Then run the script and then check into the database that records are inserted correctly.
+- Login into mysql and check the table data, all the names where updated in the db
+
+***
+## Docker Nginx Web Server + PHP
+- Create one image file which installed nginx over phpfpm.
+- Once it installed then update the docker-compose file to add the web application from this new created image.
+
+![php_nginx](https://github.com/007chiragshah/Jenkins/assets/131476637/bc0ac04c-89c9-4045-920e-059fb75b39d8)
+
+- Once it done then run the 'docker-compose up -d' command to bring container up.
+
+![index_php](https://github.com/007chiragshah/Jenkins/assets/131476637/ad018ff9-30a0-4dae-a8e2-2b7283399a79)
+
+- Once it up then login into this container and prepare one index.php file at /var/www/html/
+
+![jenkins_php](https://github.com/007chiragshah/Jenkins/assets/131476637/04f38bd4-8e1e-45eb-9f9a-71e0ae7dda88)
+
+- Then on browser run 'jenkins.local:80' it will load the php page.
+
+**Leaving this topic is highly based on the PHP**
+
+***
+***
+## Create first jenkins file - pipeline as a code
+###  Why we need pipeline as a code ?
+- So there are few reasons we need pipeline as a code which are as :
+  1. To create one pipeline in jenkins we need to create many jobs and also need o manage it.
+  2. Once pipeline created and if after sometime if jenkins get crashed we need to build whole pipeline again.
+  3. Continuously monitor the jobs and if any misconfig happens job may get failed.
+- So because of these main reason we prefer the pipeline as a code.
+
+### How to create pipeline code?
+- Create one job and this time while creating the job choose the pipeline method.
+- Then go into the job > configure > pipeline
+- Select the Definition as pipeline script > select Hello World
+
+![pipeline_code](https://github.com/007chiragshah/Jenkins/assets/131476637/a5c1ede5-ef32-4be1-8b55-9b35480074fa)
+
+- So you can see it is simple script starts with pipeline and select agent any
+- Here the stages are same as we creating the jobs and inside it we are mentioning the steps.
+- Now click on the apply and save.
+- Now when you click on the build now.
+
+![stage_view](https://github.com/007chiragshah/Jenkins/assets/131476637/d6b8fd8d-deab-4440-b063-c11208f861fe)
+
+- when build is done you can see we can see the stage view like this.
+
+![multi_stage](https://github.com/007chiragshah/Jenkins/assets/131476637/734f1806-a8e2-4071-aef4-2779d62e1644)
+
+- We can simply define the multiple stages for Testing, Deploy-test and deplot-prod and then build the job.
+
+![multi_stage_view](https://github.com/007chiragshah/Jenkins/assets/131476637/00c13702-6831-4707-9090-0e643bb552c4)
+
+- And the result of this multi-stage pipeline will be view like this.
+
+### How to run command?
+- So in this when we want to run the command we can pass it as 'sh command' in the steps section.
+- We can pass the multiple commands as by mentioning sh every time before each commands or else we can do as sh ''' commands.. '''
+- click on apply and saave
+- build the job
+
+### Environment Variable
+- We can use the default global environment variable by defining in the command as below
+-    sh 'echo build number is "${BUILD_ID}"'
+- we can define mutiple valriables too in same command.
+- Now how to define user define global variable ?
+![user_def_glob_var](https://github.com/007chiragshah/Jenkins/assets/131476637/02ca92a1-c140-4b67-8193-d6fa2fb9f83f)
+
+- So as you can see in the snap  we can declare the user define global environment variable at pipeline level as showing in the image.
+- Now what if we want to declare the variable which can be use at stage level only means no other stage can use that variable say like local variable
+![user_def_stage_levl_var](https://github.com/007chiragshah/Jenkins/assets/131476637/21aac33e-3122-4e4b-9a56-fcab5075a2dc)
+
+- So to do this we need to declare the environment variable at stage level as shown in the image, this will only be used within the stage it declared.
+
+### Parameters
+- Now how we can use the parameters with pipeline as code.
+
+![parameter](https://github.com/007chiragshah/Jenkins/assets/131476637/33897c8a-bb97-421d-b2b6-c929617e9039)
+
+- So we can define the parameterised variable in pipeline as we have defined the environmental variables.
+- We can define as many as we want as shown in the image.
+
+### Input from the user
+- As for Continuous delivery we need user input to run build on the deployment job
+- So That also we can achieve with this but remember this only can define at the stage level.
+
+![input](https://github.com/007chiragshah/Jenkins/assets/131476637/0b0c5f89-01f2-4f21-8667-edc9d46e4444)
+
+- So if we need to user input for prod then we need to define that input before that deployment stage.
+- So as you can see in the image we have define one stage to take confirmation from the user and if user click on yes, we should then only prod build get 
+  deploy.
+
+### Post action
+- This will use when we want to perform any action after all build done.
+- Lets say we want print mesaage if any build fail, success or if build failed or success we want to pront message so in such cases we can use 
+  the post action. We can use the post syntax at stage level or pipeline level.
+- Here we can use the functions such as always, unstable, success, failure, and changed. 
+- So the syntax to use that is as: 
+![post](https://github.com/007chiragshah/Jenkins/assets/131476637/adc67fd6-2bbd-4df3-882d-e7605cfb27aa)
+
+***
+## Pipeline as code - Short Trick
+### Store Jenkins code on github and integrate
+- So as we have discussed that we can store the code on git and from that we can fetch the code run the pipeline.
+- So to do this create one new job 
+- Go into job > configuration > pipeline > in definition select "Pipline script from SCM"
+- Now in SCM select the Git > provide the repo URL > name the branch according to git repo main or master > provide the script path
+- Then click on apply and save
+- As you know we have mentioned the parameters and variables in our code but first when we build it shows only build option instead of build 
+  with parameter as it does not know about the code.
+- So first time when we build it will run the build with the default values which we have set 
+- And now when you refresh the page and we can see now we have option build with parameter and now we can change the values.
+
+### Wrire code in VS code -- Easy Way
+- Now if we donot know how to build pipeline code structure do not worry
+- Install Visual Studio code > in extension install Jenkinsfile extensiton > create new file as 'Jenkinsfile' > save file with no extesion
+- So you can see as file save we have jenkins logo with our file name in VS code
+- Now in that file just write the pipe and click enter you will have basic body structure of the code.
+
+### User pipeline syntax from jenkins
+- As we have body structure but we don't know the syntax then do not worry
+- Create one job with pipeline > configure > at last you will see one link 'Pipeline Syntax' > click on that
+- You will have another window open > go into that window > snippet generator
+- In Steps select the option for which you want the script syntax for example i need syntax for write a command 
+- So select option 'sh: shell script' > you will have one text box provide commands you want to execute > click on generate pipeline script
+- Copy the output and past it in the steps of the code.
+- No in this we can not see the options for the variable, parameters, global variables
+- So for this we need to select options 'Declarative Derective Generator' which below the snippet generator
+- Here you will find all that options.
+
+***
+## Easiest Way to write Jenkinsfile
+- Install the plugin blue ocean.
+- As we have discussed earlier we have 2 ways to create pipeline: 1. Script, and 2. Declarative.
+- Till now we are using the script way but there is some issue.
+- Suppose we are running one pipeline with 8 stages and it tool 3-4 hours to complete the 6 stages and at 7th stage it broke so now we have corrected the 
+  issue which we got on 7th stage but now main problem is that we have to run it from 1st stage again and again it will take this much of time.
+- So possible if we face this 2-3 times then our most of time get wasted so in such situation declarative pipeline will comes into the picture
+- Once the plugin got installed we will get the new tabe named 'Open blue Ocean' on the left hand side.
+- So click on that and you will have new window where you can see the created pipelines
+
+![blue ocean view](https://github.com/007chiragshah/Jenkins/assets/131476637/530f696a-2aaa-4c55-ad16-2cedc9964759)
+
+- Now click on the pipeline you want to run
+- Then click on the run and click on the new generated build id then you have the view of pipeline as below
+
+![pipeline_view_blue_ocean](https://github.com/007chiragshah/Jenkins/assets/131476637/76b93e7e-7489-4f82-b5c9-58fe514fa2bb)
+
